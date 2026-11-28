@@ -1,0 +1,151 @@
+{
+  "$description": "W3C DTCG 2025.10 3-tier tokens for the Multi-Domain Anti-Slop Visual Showcase",
+  "primitive": {
+    "color": {
+      "$type": "color",
+      "newsprint-50": {
+        "$value": { "colorSpace": "oklch", "components": [0.976, 0.010, 85], "hex": "#FAF7F0" },
+        "$description": "Warm archival newsprint paper surface"
+      },
+      "newsprint-100": {
+        "$value": { "colorSpace": "oklch", "components": [0.944, 0.014, 84], "hex": "#F1ECE1" },
+        "$description": "Recessed editorial margin surface"
+      },
+      "newsprint-rule": {
+        "$value": { "colorSpace": "oklch", "components": [0.835, 0.014, 82], "hex": "#D0C9BC" },
+        "$description": "Editorial 1px hairline rule"
+      },
+      "sumi-600": {
+        "$value": { "colorSpace": "oklch", "components": [0.448, 0.012, 68], "hex": "#59534B" },
+        "$description": "Secondary warm ink"
+      },
+      "sumi-950": {
+        "$value": { "colorSpace": "oklch", "components": [0.201, 0.004, 65], "hex": "#181614" },
+        "$description": "Primary archival black ink"
+      },
+      "vermilion-600": {
+        "$value": { "colorSpace": "oklch", "components": [0.492, 0.165, 30], "hex": "#A8321A" },
+        "$description": "Editorial vermilion accent"
+      },
+      "graphite-950": {
+        "$value": { "colorSpace": "oklch", "components": [0.198, 0.006, 250], "hex": "#141619" },
+        "$description": "Native IDE primary canvas dark surface"
+      },
+      "graphite-900": {
+        "$value": { "colorSpace": "oklch", "components": [0.240, 0.009, 252], "hex": "#1C1F24" },
+        "$description": "Native IDE sidebar and inspector surface"
+      },
+      "graphite-700": {
+        "$value": { "colorSpace": "oklch", "components": [0.320, 0.011, 255], "hex": "#2D323A" },
+        "$description": "Native IDE 1px pane divider"
+      },
+      "slate-100": {
+        "$value": { "colorSpace": "oklch", "components": [0.930, 0.005, 255], "hex": "#E6E8EC" },
+        "$description": "IDE primary foreground text"
+      },
+      "slate-400": {
+        "$value": { "colorSpace": "oklch", "components": [0.715, 0.018, 255], "hex": "#9BA3B0" },
+        "$description": "IDE muted metadata text"
+      },
+      "cobalt-700": {
+        "$value": { "colorSpace": "oklch", "components": [0.460, 0.115, 240], "hex": "#005F8F" },
+        "$description": "Okabe-Ito aligned colorblind-safe chart blue"
+      },
+      "pine-700": {
+        "$value": { "colorSpace": "oklch", "components": [0.495, 0.095, 170], "hex": "#0D735E" },
+        "$description": "Colorblind-safe chart teal"
+      },
+      "amber-400": {
+        "$value": { "colorSpace": "oklch", "components": [0.805, 0.148, 82], "hex": "#EBB33A" },
+        "$description": "IDE and HMI high-visibility amber meeting WCAG AAA and APCA |Lc| >= 60 on dark surface"
+      }
+    },
+    "space": {
+      "$type": "dimension",
+      "1": { "$value": { "value": 4, "unit": "px" } },
+      "2": { "$value": { "value": 8, "unit": "px" } },
+      "3": { "$value": { "value": 12, "unit": "px" } },
+      "4": { "$value": { "value": 16, "unit": "px" } },
+      "6": { "$value": { "value": 24, "unit": "px" } },
+      "8": { "$value": { "value": 32, "unit": "px" } },
+      "12": { "$value": { "value": 48, "unit": "px" } }
+    }
+  },
+  "semantic": {
+    "color": {
+      "$type": "color",
+      "surface-canvas": {
+        "$value": "{primitive.color.newsprint-50}",
+        "$description": "Default editorial specimen canvas"
+      },
+      "surface-raised": {
+        "$value": "{primitive.color.newsprint-100}",
+        "$description": "Secondary editorial panel surface"
+      },
+      "border-subtle": {
+        "$value": "{primitive.color.newsprint-rule}",
+        "$description": "Editorial hairline border"
+      },
+      "ink-primary": {
+        "$value": "{primitive.color.sumi-950}",
+        "$description": "Primary high-contrast body ink"
+      },
+      "ink-muted": {
+        "$value": "{primitive.color.sumi-600}",
+        "$description": "Secondary captions and datelines"
+      },
+      "accent-primary": {
+        "$value": "{primitive.color.vermilion-600}",
+        "$description": "Primary editorial accent"
+      },
+      "ide-surface-base": {
+        "$value": "{primitive.color.graphite-950}",
+        "$description": "Desktop IDE dark workspace surface"
+      },
+      "ide-surface-panel": {
+        "$value": "{primitive.color.graphite-900}",
+        "$description": "Desktop IDE tool window surface"
+      },
+      "ide-border": {
+        "$value": "{primitive.color.graphite-700}",
+        "$description": "Desktop IDE split-pane rule"
+      },
+      "ide-fg-primary": {
+        "$value": "{primitive.color.slate-100}",
+        "$description": "Desktop IDE primary foreground"
+      },
+      "ide-fg-secondary": {
+        "$value": "{primitive.color.slate-400}",
+        "$description": "Desktop IDE secondary metadata foreground"
+      },
+      "chart-series-a": {
+        "$value": "{primitive.color.cobalt-700}",
+        "$description": "Primary colorblind-safe chart series"
+      },
+      "chart-series-b": {
+        "$value": "{primitive.color.vermilion-600}",
+        "$description": "Comparison colorblind-safe chart series"
+      },
+      "chart-series-c": {
+        "$value": "{primitive.color.pine-700}",
+        "$description": "Target baseline colorblind-safe chart series"
+      },
+      "signal-warning": {
+        "$value": "{primitive.color.amber-400}",
+        "$description": "High-visibility amber caution signal on dark surfaces"
+      }
+    }
+  },
+  "component": {
+    "editorial-button": {
+      "bg": { "$type": "color", "$value": "{semantic.color.accent-primary}" },
+      "ink": { "$type": "color", "$value": "{semantic.color.surface-canvas}" },
+      "padding-inline": { "$type": "dimension", "$value": "{primitive.space.4}" }
+    },
+    "ide-pane": {
+      "bg": { "$type": "color", "$value": "{semantic.color.ide-surface-panel}" },
+      "border": { "$type": "color", "$value": "{semantic.color.ide-border}" },
+      "padding": { "$type": "dimension", "$value": "{primitive.space.2}" }
+    }
+  }
+}

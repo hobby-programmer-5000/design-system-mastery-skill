@@ -1,0 +1,170 @@
+{
+  "$description": "W3C DTCG 2025.10 3-tier starter token set (Warm Archival Editorial — Anti-Slop Reference)",
+  "primitive": {
+    "color": {
+      "$type": "color",
+      "paper-50": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.982, 0.006, 85],
+          "hex": "#FAF8F5"
+        },
+        "$description": "Warm archival paper canvas"
+      },
+      "paper-100": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.952, 0.009, 84],
+          "hex": "#F2EFE9"
+        },
+        "$description": "Subtle recessed panel surface"
+      },
+      "stone-300": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.855, 0.011, 80],
+          "hex": "#D6D1C7"
+        },
+        "$description": "Hairline divider tone"
+      },
+      "ink-600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.455, 0.010, 62],
+          "hex": "#5C564F"
+        },
+        "$description": "Secondary ink tone meeting WCAG AA on paper-50"
+      },
+      "ink-900": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.215, 0.008, 58],
+          "hex": "#1C1917"
+        },
+        "$description": "Primary warm charcoal ink (avoids pure #000000 halation)"
+      },
+      "vermilion-600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.515, 0.165, 31],
+          "hex": "#B53A1B"
+        },
+        "$description": "Editorial vermilion accent"
+      },
+      "pine-600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.465, 0.092, 162],
+          "hex": "#1F6B4E"
+        },
+        "$description": "Semantic positive / verified pine green"
+      },
+      "ochre-700": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.525, 0.118, 72],
+          "hex": "#8A5A12"
+        },
+        "$description": "Semantic warning ochre"
+      }
+    },
+    "space": {
+      "$type": "dimension",
+      "1": { "$value": { "value": 4, "unit": "px" } },
+      "2": { "$value": { "value": 8, "unit": "px" } },
+      "3": { "$value": { "value": 12, "unit": "px" } },
+      "4": { "$value": { "value": 16, "unit": "px" } },
+      "6": { "$value": { "value": 24, "unit": "px" } },
+      "8": { "$value": { "value": 32, "unit": "px" } },
+      "12": { "$value": { "value": 48, "unit": "px" } },
+      "16": { "$value": { "value": 64, "unit": "px" } }
+    },
+    "radius": {
+      "$type": "dimension",
+      "none": { "$value": { "value": 0, "unit": "px" } },
+      "sm": { "$value": { "value": 4, "unit": "px" } },
+      "md": { "$value": { "value": 8, "unit": "px" } }
+    },
+    "font": {
+      "$type": "fontFamily",
+      "display": {
+        "$value": ["Source Serif 4", "Noto Serif KR", "Georgia", "serif"],
+        "$description": "Editorial display stack with CJK serif pairing"
+      },
+      "body": {
+        "$value": ["IBM Plex Sans", "Pretendard", "Noto Sans JP", "sans-serif"],
+        "$description": "Cross-script UI and body stack"
+      },
+      "mono": {
+        "$value": ["IBM Plex Mono", "ui-monospace", "monospace"],
+        "$description": "Code and tabular data stack"
+      }
+    }
+  },
+  "semantic": {
+    "color": {
+      "$type": "color",
+      "surface-canvas": {
+        "$value": "{primitive.color.paper-50}",
+        "$description": "Default page background"
+      },
+      "surface-raised": {
+        "$value": "{primitive.color.paper-100}",
+        "$description": "Elevated panel or callout background"
+      },
+      "border-subtle": {
+        "$value": "{primitive.color.stone-300}",
+        "$description": "Default 1px structural hairline rule"
+      },
+      "ink-primary": {
+        "$value": "{primitive.color.ink-900}",
+        "$description": "Primary body and headline ink"
+      },
+      "ink-muted": {
+        "$value": "{primitive.color.ink-600}",
+        "$description": "Secondary labels, captions, and metadata"
+      },
+      "accent-primary": {
+        "$value": "{primitive.color.vermilion-600}",
+        "$description": "Primary interactive focus and editorial highlight"
+      },
+      "status-success": {
+        "$value": "{primitive.color.pine-600}",
+        "$description": "Positive confirmation and pass states"
+      },
+      "status-warning": {
+        "$value": "{primitive.color.ochre-700}",
+        "$description": "Non-blocking caution states"
+      }
+    },
+    "spacing": {
+      "$type": "dimension",
+      "inline-tight": { "$value": "{primitive.space.2}" },
+      "inline-default": { "$value": "{primitive.space.4}" },
+      "section-gap": { "$value": "{primitive.space.16}" }
+    }
+  },
+  "component": {
+    "button": {
+      "primary-bg": {
+        "$type": "color",
+        "$value": "{semantic.color.accent-primary}",
+        "$description": "Primary button fill"
+      },
+      "primary-ink": {
+        "$type": "color",
+        "$value": "{semantic.color.surface-canvas}",
+        "$description": "Primary button label ink"
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{primitive.radius.sm}",
+        "$description": "Restrained corner radius avoiding pill/rounded-2xl bloat"
+      },
+      "padding-inline": {
+        "$type": "dimension",
+        "$value": "{semantic.spacing.inline-default}"
+      }
+    }
+  }
+}

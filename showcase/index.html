@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design System Mastery — 12개 분야 안티-슬롭 시각 표본집</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Script & typographic engineering (no :root overrides to respect host theme) */
+    body {
+      font-family: "Pretendard", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+    }
+    .font-editorial {
+      font-family: "Noto Serif KR", "Source Serif 4", "Batang", Georgia, serif;
+      text-wrap: balance;
+    }
+    .font-mono-tech {
+      font-family: "JetBrains Mono", "Cascadia Code", "IBM Plex Mono", Consolas, ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .font-jp-editorial {
+      font-family: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+      line-break: strict;
+      overflow-wrap: anywhere;
+    }
+    .font-ar-rtl {
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+      line-height: 1.85;
+      letter-spacing: 0;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Focus visibility (WCAG 2.2 >= 3:1) */
+    button:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--primary, #A8321A);
+      outline-offset: 2px;
+    }
+
+    /* Scoped Specimen Tokens (W3C DTCG 2025.10 mapped per medium) */
+    .specimen-editorial {
+      --ed-canvas: #FAF7F0;
+      --ed-raised: #F1ECE1;
+      --ed-rule: #D0C9BC;
+      --ed-ink: #181614;
+      --ed-muted: #59534B;
+      --ed-accent: #A8321A;
+      background-color: var(--ed-canvas);
+      color: var(--ed-ink);
+      border: 1px solid var(--ed-rule);
+    }
+    .specimen-ide {
+      --ide-base: #141619;
+      --ide-panel: #1C1F24;
+      --ide-elevated: #23272E;
+      --ide-border: #2D323A;
+      --ide-ink: #E6E8EC;
+      --ide-muted: #9BA3B0;
+      --ide-amber: #EBB33A;
+      --ide-blue: #6FB3E0;
+      --ide-green: #5EC29A;
+      background-color: var(--ide-base);
+      color: var(--ide-ink);
+      border: 1px solid var(--ide-border);
+    }
+    .specimen-cli {
+      --cli-bg: #111315;
+      --cli-bar: #1A1D21;
+      --cli-border: #2C3138;
+      --cli-fg: #E2E5EA;
+      --cli-dim: #8D96A3;
+      --cli-ok: #5CC99B;
+      --cli-warn: #EBB33A;
+      --cli-fail: #F2796B;
+      --cli-cyan: #72C2E3;
+      background-color: var(--cli-bg);
+      color: var(--cli-fg);
+      border: 1px solid var(--cli-border);
+    }
+    .specimen-cli.no-color-mode {
+      --cli-ok: #E2E5EA;
+      --cli-warn: #E2E5EA;
+      --cli-fail: #E2E5EA;
+      --cli-cyan: #E2E5EA;
+      --cli-dim: #B5BCC7;
+    }
+    .specimen-dataviz {
+      --dv-canvas: #FDFCF9;
+      --dv-rule: #DDD7CB;
+      --dv-ink: #191816;
+      --dv-muted: #56524B;
+      --dv-blue: #005F8F;
+      --dv-red: #B83B19;
+      --dv-teal: #0D735E;
+      background-color: var(--dv-canvas);
+      color: var(--dv-ink);
+      border: 1px solid var(--dv-rule);
+    }
+    .specimen-brand {
+      --br-paper: #F5F2EB;
+      --br-rule: #CEC8BC;
+      --br-ink: #171614;
+      --br-muted: #57524A;
+      --br-bleed: #C23626;
+      --br-sign-bg: #141413;
+      --br-sign-fg: #F4F3EF;
+      background-color: var(--br-paper);
+      color: var(--br-ink);
+      border: 1px solid var(--br-rule);
+    }
+    .specimen-slide {
+      --sl-canvas: #FAF9F5;
+      --sl-panel: #F1EFE8;
+      --sl-rule: #D4CFC3;
+      --sl-ink: #191816;
+      --sl-muted: #57534B;
+      --sl-primary: #0F4C75;
+      --sl-secondary: #1D6E59;
+      --sl-accent: #A8321A;
+      background-color: var(--sl-canvas);
+      color: var(--sl-ink);
+      border: 1px solid var(--sl-rule);
+    }
+    .specimen-hmi-night {
+      --hmi-bg: #0E1013;
+      --hmi-panel: #171A1F;
+      --hmi-rule: #2A2F37;
+      --hmi-ink: #F2F4F7;
+      --hmi-muted: #98A1AE;
+      --hmi-warn-bg: #3D2B08;
+      --hmi-warn-ink: #F4C24D;
+      --hmi-warn-border: #EBB33A;
+      --hmi-ok: #5EC29A;
+    }
+    .specimen-hmi-day {
+      --hmi-bg: #F3F4F6;
+      --hmi-panel: #E6E8EC;
+      --hmi-rule: #B8BFC9;
+      --hmi-ink: #111317;
+      --hmi-muted: #434B57;
+      --hmi-warn-bg: #FBF0D1;
+      --hmi-warn-ink: #6B4500;
+      --hmi-warn-border: #9A6400;
+      --hmi-ok: #0F6B4E;
+    }
+    .specimen-scripts {
+      --sc-canvas: #FAF8F4;
+      --sc-panel: #F2EFE8;
+      --sc-rule: #D5CFC2;
+      --sc-ink: #1B1917;
+      --sc-muted: #58524A;
+      --sc-accent: #1B5E4B;
+      background-color: var(--sc-canvas);
+      color: var(--sc-ink);
+      border: 1px solid var(--sc-rule);
+    }
+
+    /* Motion Lab interactive transitions (compositor-only) */
+    .motion-puck {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .motion-puck.spring-spatial {
+      transition: transform 520ms cubic-bezier(0.34, 1.38, 0.64, 1);
+    }
+    .motion-puck.spring-effects {
+      transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), opacity 220ms ease-out;
+    }
+    .motion-puck.reduced-fallback {
+      transition: opacity 160ms linear;
+    }
+    .motion-active .motion-puck.spring-spatial {
+      transform: translateX(196px);
+    }
+    .motion-active .motion-puck.spring-effects {
+      transform: translateX(196px);
+      opacity: 0.72;
+    }
+    .motion-active .motion-puck.reduced-fallback {
+      transform: translateX(196px);
+      opacity: 0.85;
+    }
+
+    .tab-btn {
+      transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary, #181614);
+      color: var(--primary-foreground, #FAF7F0);
+      border-color: var(--primary, #181614);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .motion-puck.spring-spatial,
+      .motion-puck.spring-effects,
+      .motion-puck.reduced-fallback,
+      .tab-btn {
+        transition: opacity 120ms linear !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background,#F7F5F0)] text-[var(--foreground,#181614)] antialiased m-0 p-0">
+  <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Masthead -->
+    <header class="border-b border-[var(--border,#D0C9BC)] pb-4 space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-mono-tech text-xs uppercase tracking-[0.12em] text-[var(--muted-foreground,#59534B)]">
+            design-system-mastery · Visual Specimen Catalog
+          </p>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+            12개 디자인 분야 안티-슬롭(Anti-Slop) 실물 표본집
+          </h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="viewModeBtn"
+            type="button"
+            class="tab-btn px-3 py-2 text-xs font-mono-tech border border-[var(--border,#CFC8BA)] bg-[var(--card,#FAF8F4)] text-[var(--foreground,#181614)] rounded cursor-pointer"
+          >
+            전체 8개 표본 한눈에 보기
+          </button>
+        </div>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground,#59534B)] max-w-[76ch] leading-relaxed">
+        동일한 SaaS 카드 템플릿을 복제하지 않고, 각 매체(인쇄·에디토리얼, 네이티브 IDE, CLI, 데이터 시각화,
+        패키징·사이니지, 발표 슬라이드·C4, 차량 HMI·게임 HUD, 다국어 RTL/JLREQ·모션)의 물리적·인지적 제약에 맞춘
+        8개 표본을 직접 비교해 볼 수 있습니다.
+      </p>
+
+      <!-- Spec badges -->
+      <div class="flex flex-wrap gap-2 text-xs font-mono-tech text-[var(--muted-foreground,#59534B)]">
+        <span class="px-2 py-0.5 border border-[var(--border,#D0C9BC)] rounded">W3C DTCG 2025.10</span>
+        <span class="px-2 py-0.5 border border-[var(--border,#D0C9BC)] rounded">OKLCH + WCAG 2.2 / APCA</span>
+        <span class="px-2 py-0.5 border border-[var(--border,#D0C9BC)] rounded">KLREQ · JLREQ · ALREQ</span>
+        <span class="px-2 py-0.5 border border-[var(--border,#D0C9BC)] rounded">Zero Purple/Cyan Slop</span>
+      </div>
+    </header>
+
+    <!-- Domain Tab Bar -->
+    <nav aria-label="디자인 분야 표본 선택" class="overflow-x-auto pb-1">
+      <div id="specimenTabs" role="tablist" class="flex flex-wrap gap-1.5">
+        <button role="tab" aria-selected="true" aria-controls="panel-01" data-tab="01" type="button"
+          class="tab-btn px-3 py-2 text-xs font-medium border border-[var(--border,#CFC8BA)] bg-[var(--card,#FAF8F4)] text-[var(--foreground,#181614)] rounded cursor-pointer">
+          <span class="font-mono-tech opacity-70 mr-1">01</span>웹 에디토리얼 · 인쇄
+        </button>
+        <button role="tab" aria-selected="false" aria-controls="panel-02" data-tab="02" type="button"
+          class="tab-btn px-3 py-2 text-xs font-medium border border-[var(--border,#CFC8BA)] bg-[var(--card,#FAF8F4)] text-[var(--foreground,#181614)] rounded cursor-pointer">
+          <span class="font-mono-tech opacity-70 mr-1">02</span>네이티브 IDE · 프로그램
+        </button>
+        <button role="tab" aria-selected="false" aria-controls="panel-03" data-tab="03" type="button"
+          class="tab-btn px-3 py-2 text-xs font-medium border border-[var(--border,#CFC8BA)] bg-[var(--card,#FAF8F4)] text-[var(--foreground,#181614)] rounded cursor-pointer">
+          <span class="font-mono-tech opacity-70 mr-1">03</span>CLI · TUI 터미널
+        </button>
+        <button role="tab" aria-selected="false" aria-controls="panel-04" data-tab="04" type="button"
+          class="tab-btn px-3 py-2 text-xs font-medium border border-[var(--border,#CFC8BA)] bg-[var(--card,#FAF8F4)] text-[var(--foreground,#181614)] rounded cursor-pointer">
+          <span class="font-mono-tech opacity-70 mr-1">04</span>데이터 시각화
+        </button>
+        <button role="tab" aria-selected="false" aria-controls="panel-05" data-tab="05" type="button"
+          class="tab-btn px-3 py-2 text-xs font-medium border border-[var(--border,#CFC8BA)] bg-[var(--card,#FAF8F4)] text-[var(--foreground,#181614)] rounded cursor-pointer">
+          <span class="font-mono-tech opacity-70 mr-1">05</span>브랜드 · 패키징 · 사이니지
+        </button>
+        <button role="tab" aria-selected="false" aria-controls="panel-06" data-tab="06" type="button"
+          class="tab-btn px-3 py-2 text-xs font-medium border border-[var(--border,#CFC8BA)] bg-[var(--card,#FAF8F4)] text-[var(--foreground,#181614)] rounded cursor-pointer">
+          <span class="font-mono-tech opacity-70 mr-1">06</span>슬라이드 · C4 다이어그램
+        </button>
+        <button role="tab" aria-selected="false" aria-controls="panel-07" data-tab="07" type="button"
+          class="tab-btn px-3 py-2 text-xs font-medium border border-[var(--border,#CFC8BA)] bg-[var(--card,#FAF8F4)] text-[var(--foreground,#181614)] rounded cursor-pointer">
+          <span class="font-mono-tech opacity-70 mr-1">07</span>차량 HMI · 게임 HUD
+        </button>
+        <button role="tab" aria-selected="false" aria-controls="panel-08" data-tab="08" type="button"
+          class="tab-btn px-3 py-2 text-xs font-medium border border-[var(--border,#CFC8BA)] bg-[var(--card,#FAF8F4)] text-[var(--foreground,#181614)] rounded cursor-pointer">
+          <span class="font-mono-tech opacity-70 mr-1">08</span>다국어 · 모션 · 슬롭 비교
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Specimens Container -->
+    <main id="specimensRoot" class="space-y-8">
+
+      <!-- =================================================================
+           SPECIMEN 01: WEB EDITORIAL & PRINT-INSPIRED PUBLISHING (Domains 1, 9)
+           ================================================================= -->
+      <section id="panel-01" data-specimen="01" role="tabpanel" class="space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-base font-semibold">01. 웹 에디토리얼 &amp; 인쇄 기반 그리드 (Domain 1 · 9)</h2>
+          <span class="font-mono-tech text-xs text-[var(--muted-foreground)]">
+            Swiss Asymmetric 12-Col · Warm Paper #FAF7F0 · KLREQ keep-all · WCAG 16.5:1 / APCA Lc 100
+          </span>
+        </div>
+
+        <article class="specimen-editorial p-6 sm:p-8">
+          <!-- Newspaper Masthead -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[var(--ed-ink)] text-xs font-mono-tech">
+            <span>서울 활자 아카이브 · SEOUL TYPOGRAPHIC ARCHIVE</span>
+            <span style="color: var(--ed-muted)">제04호 · 2026년 가을 · 비대칭 12단 판면 표본</span>
+          </div>
+
+          <!-- Asymmetric 12-column grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6">
+            <!-- Left 3-col metadata rail -->
+            <aside class="lg:col-span-3 space-y-4 lg:border-r lg:pr-5" style="border-color: var(--ed-rule)">
+              <div>
+                <p class="font-mono-tech text-xs uppercase tracking-wider" style="color: var(--ed-accent)">
+                  Essay 01 · Grid Theory
+                </p>
+                <p class="text-xs mt-1 leading-relaxed" style="color: var(--ed-muted)">
+                  글·편집: 타이포그래피 연구실<br />
+                  기준 폭: 본문 34자(한글) · 62ch(영문)<br />
+                  행간: 1.68 · 자간: -0.02em
+                </p>
+              </div>
+              <div class="pt-3 border-t" style="border-color: var(--ed-rule)">
+                <p class="font-mono-tech text-xs font-semibold mb-2">색상 토큰 실측</p>
+                <div class="space-y-1.5 text-xs font-mono-tech">
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5">
+                      <span class="inline-block w-3 h-3 border" style="background:#FAF7F0; border-color:#59534B"></span>
+                      paper-50
+                    </span>
+                    <span style="color: var(--ed-muted)">L 0.976</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5">
+                      <span class="inline-block w-3 h-3" style="background:#181614"></span>
+                      sumi-950
+                    </span>
+                    <span style="color: var(--ed-muted)">17.4:1</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5">
+                      <span class="inline-block w-3 h-3" style="background:#A8321A"></span>
+                      vermilion
+                    </span>
+                    <span style="color: var(--ed-muted)">6.3:1</span>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-3 border-t" style="border-color: var(--ed-rule)">
+                <p class="text-xs leading-relaxed" style="color: var(--ed-muted)">
+                  장식용 박스 그림자나 둥근 카드 대신 1px 실선, 서체 대비, 지면 여백만으로 정보의 위계를 세웁니다.
+                </p>
+              </div>
+            </aside>
+
+            <!-- Center 6-col main article -->
+            <div class="lg:col-span-6 space-y-4">
+              <h3 class="font-editorial text-2xl sm:text-3xl font-bold leading-snug tracking-[-0.025em]">
+                가로쓰기 판면에서 여백은 빈 공간이 아니라 호흡의 간격이다
+              </h3>
+              <p class="text-sm leading-[1.75]" style="color: var(--ed-ink)">
+                무제약 생성 UI는 화면이 비어 보일까 두려워 모든 문단을 둥근 상자에 가두고 그림자를 덧씌운다.
+                그러나 요제프 뮐러-브로크만의 스위스 그리드와 일본의 마(間) 미학이 증명했듯, 독자의 시선을
+                이끄는 힘은 장식의 총량이 아니라 <strong>정렬 축과 비례의 일관성</strong>에서 나온다.
+              </p>
+              <p class="text-sm leading-[1.75]" style="color: var(--ed-ink)">
+                특히 한글 가로쓰기는 네모틀 음절의 시각 밀도가 라틴 알파벳보다 높다. W3C KLREQ 권고대로
+                <code class="font-mono-tech text-xs px-1 py-0.5" style="background: var(--ed-raised)">word-break: keep-all</code>을
+                적용해 단어 중간 분절을 막고, 행간을 1.6 이상 확보할 때 비로소 긴 글에서도 눈의 피로가 줄어든다.
+              </p>
+
+              <!-- Editorial data footnote strip -->
+              <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tech" style="border-color: var(--ed-rule); color: var(--ed-muted)">
+                <span>ISO 216 비례 √2:1 준용</span>
+                <span>표·각주: tabular-nums 적용</span>
+              </div>
+            </div>
+
+            <!-- Right 3-col pull quote & proportion diagram -->
+            <div class="lg:col-span-3 space-y-4 lg:border-l lg:pl-5" style="border-color: var(--ed-rule)">
+              <blockquote class="border-t-2 pt-3" style="border-color: var(--ed-accent)">
+                <p class="font-editorial text-base leading-relaxed italic">
+                  “좋은 디자인은 가능한 한 최소한의 디자인이다.”
+                </p>
+                <footer class="mt-2 text-xs font-mono-tech" style="color: var(--ed-muted)">
+                  — Dieter Rams, Weniger, aber besser
+                </footer>
+              </blockquote>
+
+              <div class="p-3" style="background: var(--ed-raised); border: 1px solid var(--ed-rule)">
+                <p class="font-mono-tech text-xs mb-2" style="color: var(--ed-muted)">판면 모듈 비례 (12-Col)</p>
+                <svg viewBox="0 0 180 92" class="w-full h-auto" role="img" aria-label="12단 비대칭 에디토리얼 그리드 비례도">
+                  <rect x="1" y="1" width="178" height="90" fill="#FAF7F0" stroke="#181614" stroke-width="1"/>
+                  <line x1="46" y1="1" x2="46" y2="91" stroke="#D0C9BC" stroke-width="1"/>
+                  <line x1="134" y1="1" x2="134" y2="91" stroke="#D0C9BC" stroke-width="1"/>
+                  <rect x="8" y="10" width="30" height="8" fill="#A8321A"/>
+                  <rect x="8" y="24" width="30" height="4" fill="#B5AEA0"/>
+                  <rect x="8" y="32" width="24" height="4" fill="#B5AEA0"/>
+                  <rect x="54" y="10" width="72" height="10" fill="#181614"/>
+                  <rect x="54" y="26" width="72" height="4" fill="#59534B"/>
+                  <rect x="54" y="34" width="68" height="4" fill="#59534B"/>
+                  <rect x="54" y="42" width="70" height="4" fill="#59534B"/>
+                  <rect x="54" y="54" width="66" height="4" fill="#59534B"/>
+                  <rect x="54" y="62" width="58" height="4" fill="#59534B"/>
+                  <line x1="142" y1="10" x2="170" y2="10" stroke="#A8321A" stroke-width="2"/>
+                  <rect x="142" y="16" width="28" height="4" fill="#59534B"/>
+                  <rect x="142" y="24" width="24" height="4" fill="#59534B"/>
+                  <text x="8" y="83" font-size="7" font-family="monospace" fill="#59534B">3 : 6 : 3 ASYMMETRIC</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- =================================================================
+           SPECIMEN 02: NATIVE DESKTOP IDE & PRO TOOL UI (Domains 2, 3)
+           ================================================================= -->
+      <section id="panel-02" data-specimen="02" role="tabpanel" class="hidden space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-base font-semibold">02. 네이티브 데스크톱 프로그램 &amp; IDE 워크벤치 (Domain 2 · 3)</h2>
+          <span class="font-mono-tech text-xs text-[var(--muted-foreground)]">
+            JetBrains Int UI / Linear Density · 4px Grid · 70%+ Canvas · Keyboard-First · APCA Lc -91.9
+          </span>
+        </div>
+
+        <div class="specimen-ide rounded-sm overflow-hidden">
+          <!-- Native compact title & command bar (36px height) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b text-xs"
+            style="background: var(--ide-panel); border-color: var(--ide-border)">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:#4A515E"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background:#4A515E"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background:#4A515E"></span>
+              </span>
+              <span class="font-mono-tech font-semibold">Kroma Studio 2.4</span>
+              <span class="font-mono-tech" style="color: var(--ide-muted)">workspace / tokens / semantic.dtcg.json</span>
+            </div>
+            <div class="flex items-center gap-2 font-mono-tech">
+              <span class="px-2 py-0.5 border text-[11px]" style="background: var(--ide-base); border-color: var(--ide-border); color: var(--ide-muted)">
+                명령 팔레트 ⌘K
+              </span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold" style="background: var(--ide-elevated); color: var(--ide-green)">
+                ● PASS 37 tokens
+              </span>
+            </div>
+          </div>
+
+          <!-- 3-Pane High-Density Workbench -->
+          <div class="grid grid-cols-1 md:grid-cols-12">
+            <!-- Left Tree (2 cols) -->
+            <aside class="md:col-span-3 border-b md:border-b-0 md:border-r p-2.5 text-xs font-mono-tech space-y-1"
+              style="background: var(--ide-panel); border-color: var(--ide-border)">
+              <p class="text-[11px] uppercase tracking-wider px-1.5 pb-1" style="color: var(--ide-muted)">Explorer</p>
+              <div class="px-1.5 py-1" style="color: var(--ide-muted)">▾ design-tokens/</div>
+              <div class="pl-4 pr-1.5 py-1" style="color: var(--ide-muted)">primitive.dtcg.json</div>
+              <div class="pl-4 pr-1.5 py-1 font-medium border-l-2"
+                style="background: var(--ide-elevated); border-color: var(--ide-amber); color: var(--ide-ink)">
+                semantic.dtcg.json
+              </div>
+              <div class="pl-4 pr-1.5 py-1" style="color: var(--ide-muted)">component.dtcg.json</div>
+              <div class="px-1.5 py-1 pt-2" style="color: var(--ide-muted)">▾ build-targets/</div>
+              <div class="pl-4 pr-1.5 py-1" style="color: var(--ide-muted)">web.variables.css</div>
+              <div class="pl-4 pr-1.5 py-1" style="color: var(--ide-muted)">ios.Tokens.swift</div>
+              <div class="pl-4 pr-1.5 py-1" style="color: var(--ide-muted)">android.Theme.kt</div>
+            </aside>
+
+            <!-- Center Dominant Code Editor (6 cols) -->
+            <div class="md:col-span-6 p-3 font-mono-tech text-xs leading-6 overflow-x-auto" style="background: var(--ide-base)">
+              <div class="grid grid-cols-[28px_1fr] gap-x-3">
+                <span class="text-right select-none" style="color: var(--ide-muted)">01</span><span>{</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">02</span><span>&nbsp;&nbsp;<span style="color: var(--ide-blue)">"semantic"</span>: {</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">03</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--ide-blue)">"color"</span>: {</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">04</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--ide-amber)">"$type"</span>: <span style="color: var(--ide-green)">"color"</span>,</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">05</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--ide-blue)">"surface-canvas"</span>: {</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">06</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--ide-amber)">"$value"</span>: <span style="color: var(--ide-green)">"{primitive.color.newsprint-50}"</span></span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">07</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">08</span><span class="px-1 -mx-1" style="background: var(--ide-elevated)">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--ide-blue)">"ink-primary"</span>: {</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">09</span><span class="px-1 -mx-1" style="background: var(--ide-elevated)">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--ide-amber)">"$value"</span>: <span style="color: var(--ide-green)">"{primitive.color.sumi-950}"</span></span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">10</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">11</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--ide-blue)">"signal-warning"</span>: {</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">12</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--ide-amber)">"$value"</span>: <span style="color: var(--ide-green)">"{primitive.color.amber-400}"</span></span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">13</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">14</span><span>&nbsp;&nbsp;&nbsp;&nbsp;}</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">15</span><span>&nbsp;&nbsp;}</span>
+                <span class="text-right select-none" style="color: var(--ide-muted)">16</span><span>}</span>
+              </div>
+            </div>
+
+            <!-- Right Inspector (3 cols) -->
+            <aside class="md:col-span-3 border-t md:border-t-0 md:border-l p-3 text-xs space-y-3"
+              style="background: var(--ide-panel); border-color: var(--ide-border)">
+              <p class="font-mono-tech text-[11px] uppercase tracking-wider" style="color: var(--ide-muted)">
+                Token Inspector
+              </p>
+              <div class="p-2 border space-y-1.5" style="background: var(--ide-base); border-color: var(--ide-border)">
+                <div class="flex items-center justify-between font-mono-tech">
+                  <span>ink-primary</span>
+                  <span style="color: var(--ide-green)">AAA</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 border inline-block" style="background:#181614; border-color:#59534B"></span>
+                  <div class="font-mono-tech text-[11px] leading-tight">
+                    <div>#181614</div>
+                    <div style="color: var(--ide-muted)">oklch(0.201 0.004 65)</div>
+                  </div>
+                </div>
+                <div class="pt-1.5 border-t flex justify-between font-mono-tech text-[11px]" style="border-color: var(--ide-border)">
+                  <span style="color: var(--ide-muted)">WCAG 2.2</span>
+                  <span>17.4 : 1</span>
+                </div>
+                <div class="flex justify-between font-mono-tech text-[11px]">
+                  <span style="color: var(--ide-muted)">APCA W3</span>
+                  <span>Lc 102.1</span>
+                </div>
+              </div>
+              <div class="space-y-1 text-[11px]" style="color: var(--ide-muted)">
+                <div class="flex justify-between font-mono-tech"><span>단축키 이동</span><span>F12</span></div>
+                <div class="flex justify-between font-mono-tech"><span>명암비 재검사</span><span>⇧⌘C</span></div>
+                <div class="flex justify-between font-mono-tech"><span>토큰 빌드</span><span>⌘B</span></div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Compact 24px Native Status Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1 border-t text-[11px] font-mono-tech"
+            style="background: var(--ide-panel); border-color: var(--ide-border); color: var(--ide-muted)">
+            <div class="flex items-center gap-4">
+              <span>main*</span>
+              <span>DTCG 2025.10 Schema</span>
+              <span>0 P0 · 0 P1</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <span>Ln 08, Col 07</span>
+              <span>UTF-8</span>
+              <span>Build 12ms</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SPECIMEN 03: CLI & TUI TERMINAL DESIGN (Domain 4)
+           ================================================================= -->
+      <section id="panel-03" data-specimen="03" role="tabpanel" class="hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold">03. CLI &amp; TUI 터미널 인터페이스 (Domain 4)</h2>
+          <div class="flex items-center gap-2">
+            <span class="font-mono-tech text-xs text-[var(--muted-foreground)]">clig.dev · stdout/stderr 분리</span>
+            <button
+              id="noColorToggle"
+              type="button"
+              aria-pressed="false"
+              class="tab-btn px-2.5 py-1 text-xs font-mono-tech border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] rounded cursor-pointer"
+            >
+              NO_COLOR=0 (토글 테스트)
+            </button>
+          </div>
+        </div>
+
+        <div id="cliFrame" class="specimen-cli rounded-sm overflow-hidden font-mono-tech text-xs">
+          <div class="flex items-center justify-between px-3 py-2 border-b"
+            style="background: var(--cli-bar); border-color: var(--cli-border); color: var(--cli-dim)">
+            <span>bash — 80×24 — kroma-cli v1.8.0</span>
+            <span id="cliEnvLabel">TERM=xterm-256color · NO_COLOR=0</span>
+          </div>
+
+          <div class="p-4 space-y-3 overflow-x-auto leading-6">
+            <div>
+              <span style="color: var(--cli-dim)">$</span>
+              <span> kroma audit ./src --strict</span>
+            </div>
+
+            <pre class="m-0 font-mono-tech text-xs leading-6 whitespace-pre">┌─ Design Audit Summary (stderr — human diagnostics) ─────────────────────────┐
+│ Target: ./src (14 files)   Tokens: design-tokens.dtcg.json (37 valid)       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ <span style="color: var(--cli-ok)">[PASS]</span> Tokens &amp; Contrast     WCAG 2.2 AA/AAA + APCA |Lc| &gt;= 75 (0 errors)    │
+│ <span style="color: var(--cli-ok)">[PASS]</span> Multilingual CJK      word-break: keep-all verified on ko-KR views    │
+│ <span style="color: var(--cli-warn)">[WARN]</span> SLOP-LAYOUT-02        src/settings.tsx:L42  off-grid spacing `p-7`    │
+│ <span style="color: var(--cli-fail)">[FAIL]</span> A11Y-FOCUS-01         src/nav.css:L19       `outline: none` no ring   │
+└─────────────────────────────────────────────────────────────────────────────┘</pre>
+
+            <div class="space-y-1">
+              <div style="color: var(--cli-fail)">Error: exit code 1 (1 blocking P0 accessibility failure)</div>
+              <div style="color: var(--cli-dim)">  Why: Keyboard focus indicator was removed without a :focus-visible replacement.</div>
+              <div>
+                <span style="color: var(--cli-cyan)">  Next:</span>
+                <span> kroma fix --rule A11Y-FOCUS-01 src/nav.css</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t" style="border-color: var(--cli-border)">
+              <div style="color: var(--cli-dim)">$ kroma audit ./src --json | jq '.verdict, .severity_counts'  # stdout pure JSON</div>
+              <div style="color: var(--cli-fg)">"FAIL"</div>
+              <div style="color: var(--cli-fg)">{"P0": 1, "P1": 0, "P2": 1, "P3": 0}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SPECIMEN 04: DATA VISUALIZATION & INFORMATION DESIGN (Domain 7)
+           ================================================================= -->
+      <section id="panel-04" data-specimen="04" role="tabpanel" class="hidden space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-base font-semibold">04. 데이터 시각화 &amp; 정보 디자인 (Domain 7)</h2>
+          <span class="font-mono-tech text-xs text-[var(--muted-foreground)]">
+            Cleveland &amp; McGill Position Encoding · Tufte Data-Ink · Okabe-Ito Colorblind-Safe
+          </span>
+        </div>
+
+        <figure class="specimen-dataviz p-6 space-y-4">
+          <div class="flex flex-wrap items-end justify-between gap-4 border-b pb-3" style="border-color: var(--dv-rule)">
+            <div class="space-y-1">
+              <h3 class="text-lg font-bold tracking-tight">
+                디자인 시스템 제약이 생성형 UI의 시각적 다양성과 접근성 준수율을 동시에 끌어올린다
+              </h3>
+              <p class="text-xs" style="color: var(--dv-muted)">
+                [예시 표본 데이터] 무제약 프롬프트 vs. DESIGN.md + DTCG 토큰 제약 적용 시 5개 품질 지표 비교 (단위: %, 0–100 스케일)
+              </p>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-mono-tech">
+              <span class="flex items-center gap-1.5">
+                <span class="inline-block w-3 h-3 rounded-full border-2" style="border-color: var(--dv-red); background:#FDFCF9"></span>
+                무제약 프롬프트
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="inline-block w-3 h-3 rounded-full" style="background: var(--dv-blue)"></span>
+                시스템 제약 적용
+              </span>
+            </div>
+          </div>
+
+          <!-- Crisp Inline SVG Cleveland Dot / Dumbbell Plot -->
+          <div class="overflow-x-auto">
+            <svg viewBox="0 0 860 278" class="w-full h-auto min-w-[580px]" role="img" aria-label="무제약 프롬프트와 디자인 시스템 제약 적용 간 5개 지표 비교 덤벨 차트">
+              <!-- Subtle horizontal guides only (High Data-Ink Ratio) -->
+              <g stroke="#E6E1D6" stroke-width="1">
+                <line x1="210" y1="26" x2="730" y2="26"/>
+                <line x1="210" y1="74" x2="730" y2="74"/>
+                <line x1="210" y1="122" x2="730" y2="122"/>
+                <line x1="210" y1="170" x2="730" y2="170"/>
+                <line x1="210" y1="218" x2="730" y2="218"/>
+              </g>
+              <!-- Vertical 0% baseline & faint reference ticks (520px span: 5.2px per 1%) -->
+              <line x1="210" y1="14" x2="210" y2="236" stroke="#56524B" stroke-width="1"/>
+              <g stroke="#EAE6DC" stroke-width="1" stroke-dasharray="2 3">
+                <line x1="340" y1="14" x2="340" y2="236"/>
+                <line x1="470" y1="14" x2="470" y2="236"/>
+                <line x1="600" y1="14" x2="600" y2="236"/>
+                <line x1="730" y1="14" x2="730" y2="236"/>
+              </g>
+
+              <!-- X-axis labels (zero baseline preserved) -->
+              <g font-family="monospace" font-size="11" fill="#56524B" text-anchor="middle">
+                <text x="210" y="254">0%</text>
+                <text x="340" y="254">25%</text>
+                <text x="470" y="254">50%</text>
+                <text x="600" y="254">75%</text>
+                <text x="730" y="254">100%</text>
+              </g>
+
+              <!-- Row 1: Color Hue Diversity (22% -> 84%) -->
+              <text x="198" y="30" text-anchor="end" font-size="12" font-weight="600" fill="#191816">색상 팔레트 비수렴도</text>
+              <line x1="324.4" y1="26" x2="646.8" y2="26" stroke="#8C97A3" stroke-width="2.5"/>
+              <circle cx="324.4" cy="26" r="5.5" fill="#FDFCF9" stroke="#B83B19" stroke-width="2.5"/>
+              <circle cx="646.8" cy="26" r="6" fill="#005F8F"/>
+              <text x="312" y="30" text-anchor="end" font-family="monospace" font-size="11" fill="#B83B19">22</text>
+              <text x="659" y="30" font-family="monospace" font-size="11" font-weight="700" fill="#005F8F">84 (+62pp)</text>
+
+              <!-- Row 2: Grid & Layout Variance (18% -> 79%) -->
+              <text x="198" y="78" text-anchor="end" font-size="12" font-weight="600" fill="#191816">그리드·레이아웃 다양성</text>
+              <line x1="303.6" y1="74" x2="620.8" y2="74" stroke="#8C97A3" stroke-width="2.5"/>
+              <circle cx="303.6" cy="74" r="5.5" fill="#FDFCF9" stroke="#B83B19" stroke-width="2.5"/>
+              <circle cx="620.8" cy="74" r="6" fill="#005F8F"/>
+              <text x="291" y="78" text-anchor="end" font-family="monospace" font-size="11" fill="#B83B19">18</text>
+              <text x="633" y="78" font-family="monospace" font-size="11" font-weight="700" fill="#005F8F">79 (+61pp)</text>
+
+              <!-- Row 3: WCAG + APCA Contrast Pass (54% -> 98%) -->
+              <text x="198" y="126" text-anchor="end" font-size="12" font-weight="600" fill="#191816">명암비(WCAG+APCA) 통과</text>
+              <line x1="490.8" y1="122" x2="719.6" y2="122" stroke="#8C97A3" stroke-width="2.5"/>
+              <circle cx="490.8" cy="122" r="5.5" fill="#FDFCF9" stroke="#B83B19" stroke-width="2.5"/>
+              <circle cx="719.6" cy="122" r="6" fill="#005F8F"/>
+              <text x="478" y="126" text-anchor="end" font-family="monospace" font-size="11" fill="#B83B19">54</text>
+              <text x="738" y="126" font-family="monospace" font-size="11" font-weight="700" fill="#005F8F">98 (+44pp)</text>
+
+              <!-- Row 4: Focus & Reduced-Motion A11y (31% -> 96%) -->
+              <text x="198" y="174" text-anchor="end" font-size="12" font-weight="600" fill="#191816">키보드 포커스·모션 배려</text>
+              <line x1="371.2" y1="170" x2="709.2" y2="170" stroke="#8C97A3" stroke-width="2.5"/>
+              <circle cx="371.2" cy="170" r="5.5" fill="#FDFCF9" stroke="#B83B19" stroke-width="2.5"/>
+              <circle cx="709.2" cy="170" r="6" fill="#005F8F"/>
+              <text x="359" y="174" text-anchor="end" font-family="monospace" font-size="11" fill="#B83B19">31</text>
+              <text x="738" y="174" font-family="monospace" font-size="11" font-weight="700" fill="#005F8F">96 (+65pp)</text>
+
+              <!-- Row 5: CJK / RTL Script Fidelity (26% -> 94%) -->
+              <text x="198" y="222" text-anchor="end" font-size="12" font-weight="600" fill="#191816">다국어(CJK/RTL) 조판 적합</text>
+              <line x1="345.2" y1="218" x2="698.8" y2="218" stroke="#8C97A3" stroke-width="2.5"/>
+              <circle cx="345.2" cy="218" r="5.5" fill="#FDFCF9" stroke="#B83B19" stroke-width="2.5"/>
+              <circle cx="698.8" cy="218" r="6" fill="#005F8F"/>
+              <text x="333" y="222" text-anchor="end" font-family="monospace" font-size="11" fill="#B83B19">26</text>
+              <text x="738" y="222" font-family="monospace" font-size="11" font-weight="700" fill="#005F8F">94 (+68pp)</text>
+            </svg>
+          </div>
+
+          <figcaption class="flex flex-wrap justify-between gap-2 pt-2 border-t text-xs font-mono-tech" style="border-color: var(--dv-rule); color: var(--dv-muted)">
+            <span>인코딩: 공통 기준선(0%) 위 위치 비교 · 원형 속빈/채움 이중 부호화(색약 대응)</span>
+            <span>참고 이론: Cleveland &amp; McGill (1984) · Munzner (2009)</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- =================================================================
+           SPECIMEN 05: BRAND, PACKAGING DIELINE & WAYFINDING (Domains 8, 9)
+           ================================================================= -->
+      <section id="panel-05" data-specimen="05" role="tabpanel" class="hidden space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-base font-semibold">05. 브랜드 그리드 · 패키징 다이선 · 환경 사이니지 (Domain 8 · 9)</h2>
+          <span class="font-mono-tech text-xs text-[var(--muted-foreground)]">
+            Monochrome-First Brand · CMYK/3mm Bleed Dieline · Vignelli NYCTA &amp; ISO 7001 Wayfinding
+          </span>
+        </div>
+
+        <div class="specimen-brand p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Brand Monochrome Grid + Packaging Flat Dieline -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--br-rule)">
+              <h3 class="text-sm font-bold">A. 단색 우선 브랜드 마크 &amp; 패키징 칼선(Dieline)</h3>
+              <span class="font-mono-tech text-[11px]" style="color: var(--br-muted)">CMYK + 3mm Bleed</span>
+            </div>
+
+            <!-- Monochrome mark + x-unit grid + 16px favicon test -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3 bg-[#FAF8F3] border" style="border-color: var(--br-rule)">
+                <p class="font-mono-tech text-[11px] mb-2" style="color: var(--br-muted)">1-Color Mark · 1x Clearspace</p>
+                <svg viewBox="0 0 180 84" class="w-full h-auto" role="img" aria-label="SOLA 단색 로고 구성 그리드">
+                  <g stroke="#E2DDD2" stroke-width="0.7">
+                    <line x1="20" y1="6" x2="20" y2="78"/><line x1="40" y1="6" x2="40" y2="78"/>
+                    <line x1="60" y1="6" x2="60" y2="78"/><line x1="80" y1="6" x2="80" y2="78"/>
+                    <line x1="100" y1="6" x2="100" y2="78"/><line x1="120" y1="6" x2="120" y2="78"/>
+                    <line x1="140" y1="6" x2="140" y2="78"/><line x1="160" y1="6" x2="160" y2="78"/>
+                    <line x1="10" y1="18" x2="170" y2="18"/><line x1="10" y1="42" x2="170" y2="42"/>
+                    <line x1="10" y1="66" x2="170" y2="66"/>
+                  </g>
+                  <!-- Geometric mark -->
+                  <circle cx="42" cy="42" r="18" fill="none" stroke="#171614" stroke-width="5"/>
+                  <line x1="24" y1="42" x2="60" y2="42" stroke="#171614" stroke-width="5"/>
+                  <text x="72" y="51" font-size="26" font-weight="800" letter-spacing="3" fill="#171614">SOLA</text>
+                  <!-- 1x Clearspace guide -->
+                  <rect x="14" y="14" width="152" height="56" fill="none" stroke="#C23626" stroke-width="0.9" stroke-dasharray="3 2"/>
+                  <text x="150" y="11" font-family="monospace" font-size="8" fill="#C23626">1x</text>
+                </svg>
+              </div>
+              <div class="p-3 bg-[#FAF8F3] border flex flex-col justify-between" style="border-color: var(--br-rule)">
+                <p class="font-mono-tech text-[11px]" style="color: var(--br-muted)">극소(16px) &amp; 인쇄 잉크 검증</p>
+                <div class="flex items-center gap-4 my-2">
+                  <div class="flex flex-col items-center gap-1">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4" role="img" aria-label="16픽셀 파비콘 검증">
+                      <rect width="24" height="24" rx="2" fill="#171614"/>
+                      <circle cx="12" cy="12" r="6.5" fill="none" stroke="#FAF8F3" stroke-width="2.5"/>
+                      <line x1="5.5" y1="12" x2="18.5" y2="12" stroke="#FAF8F3" stroke-width="2.5"/>
+                    </svg>
+                    <span class="font-mono-tech text-[10px]" style="color: var(--br-muted)">16px</span>
+                  </div>
+                  <div class="text-[11px] font-mono-tech leading-5">
+                    <div><span class="inline-block w-2.5 h-2.5 mr-1 align-middle" style="background:#171614"></span>K100 (본문 활자)</div>
+                    <div><span class="inline-block w-2.5 h-2.5 mr-1 align-middle" style="background:#A8321A"></span>C0 M72 Y88 K14</div>
+                    <div><span class="inline-block w-2.5 h-2.5 mr-1 align-middle" style="background:#2A5442"></span>PMS 5545 U (별색)</div>
+                  </div>
+                </div>
+                <p class="text-[11px]" style="color: var(--br-muted)">300 DPI · Rich Black C40 M30 Y30 K100</p>
+              </div>
+            </div>
+
+            <!-- Flat Packaging Dieline SVG -->
+            <div class="p-3 bg-[#FAF8F3] border" style="border-color: var(--br-rule)">
+              <div class="flex justify-between font-mono-tech text-[11px] mb-2" style="color: var(--br-muted)">
+                <span>전개도 (Tea Tin Carton — 60×60×110mm)</span>
+                <span style="color: var(--br-bleed)">실선: 재단 · 점선: 접지 · 적색: 3mm Bleed</span>
+              </div>
+              <svg viewBox="0 0 420 176" class="w-full h-auto" role="img" aria-label="차 캔 패키지 전개도 칼선, 접지선, 3mm 도련 표시">
+                <!-- 3mm Bleed outer boundary -->
+                <rect x="26" y="34" width="368" height="108" fill="#F2EDE1" stroke="#C23626" stroke-width="1" stroke-dasharray="2 2"/>
+                <!-- Glue flap (left) -->
+                <polygon points="32,44 50,38 50,138 32,132" fill="#E8E1D2" stroke="#171614" stroke-width="1.2"/>
+                <!-- Top tuck flap above Front panel -->
+                <polygon points="130,38 136,12 204,12 210,38" fill="#FAF8F3" stroke="#171614" stroke-width="1.2"/>
+                <!-- Bottom flap under Front panel -->
+                <polygon points="130,138 136,164 204,164 210,138" fill="#FAF8F3" stroke="#171614" stroke-width="1.2"/>
+                <!-- 4 main panels: Side 1, Front, Side 2, Back -->
+                <rect x="50" y="38" width="80" height="100" fill="#FAF8F3" stroke="#171614" stroke-width="1.2"/>
+                <rect x="130" y="38" width="80" height="100" fill="#2A5442" stroke="#171614" stroke-width="1.2"/>
+                <rect x="210" y="38" width="80" height="100" fill="#FAF8F3" stroke="#171614" stroke-width="1.2"/>
+                <rect x="290" y="38" width="98" height="100" fill="#FAF8F3" stroke="#171614" stroke-width="1.2"/>
+                <!-- Fold / Crease lines (dashed blue-gray) -->
+                <g stroke="#005F8F" stroke-width="1.2" stroke-dasharray="4 3">
+                  <line x1="50" y1="38" x2="50" y2="138"/>
+                  <line x1="130" y1="38" x2="130" y2="138"/>
+                  <line x1="210" y1="38" x2="210" y2="138"/>
+                  <line x1="290" y1="38" x2="290" y2="138"/>
+                  <line x1="130" y1="38" x2="210" y2="38"/>
+                  <line x1="130" y1="138" x2="210" y2="138"/>
+                </g>
+                <!-- Front Panel Shelf-Distance Hierarchy (1.5m legible) -->
+                <text x="170" y="64" text-anchor="middle" font-size="13" font-weight="800" letter-spacing="2" fill="#FAF8F3">SOLA</text>
+                <line x1="146" y1="73" x2="194" y2="73" stroke="#EBB33A" stroke-width="1.2"/>
+                <text x="170" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#FAF8F3">제주 우전</text>
+                <text x="170" y="106" text-anchor="middle" font-size="8" fill="#DCE8E2">JEJU GREEN TEA</text>
+                <text x="170" y="128" text-anchor="middle" font-family="monospace" font-size="8" fill="#EBB33A">NET WT 60g</text>
+                <!-- Back panel regulatory nutrition grid -->
+                <text x="300" y="54" font-family="monospace" font-size="7.5" font-weight="700" fill="#171614">식품표시사항</text>
+                <line x1="300" y1="59" x2="378" y2="59" stroke="#171614" stroke-width="0.8"/>
+                <text x="300" y="70" font-family="monospace" font-size="7" fill="#57524A">원재료: 유기농 녹차잎 100%</text>
+                <text x="300" y="81" font-family="monospace" font-size="7" fill="#57524A">산지: 제주 서귀포시</text>
+                <text x="300" y="92" font-family="monospace" font-size="7" fill="#57524A">보관: 직사광선 회피 밀봉</text>
+                <!-- Barcode block -->
+                <g fill="#171614">
+                  <rect x="302" y="106" width="2" height="20"/><rect x="306" y="106" width="1" height="20"/>
+                  <rect x="309" y="106" width="3" height="20"/><rect x="314" y="106" width="1" height="20"/>
+                  <rect x="318" y="106" width="2" height="20"/><rect x="323" y="106" width="3" height="20"/>
+                  <rect x="328" y="106" width="1" height="20"/><rect x="332" y="106" width="2" height="20"/>
+                  <rect x="336" y="106" width="3" height="20"/><rect x="342" y="106" width="1" height="20"/>
+                </g>
+                <text x="58" y="91" font-family="monospace" font-size="7.5" fill="#57524A">SIDE A</text>
+                <text x="218" y="91" font-family="monospace" font-size="7.5" fill="#57524A">SIDE B</text>
+                <text x="34" y="91" font-family="monospace" font-size="6.5" fill="#57524A">GLUE</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Right: Environmental Wayfinding Signage (NYCTA + Otl Aicher + DIN 1450 + ISO 7001) -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--br-rule)">
+              <h3 class="text-sm font-bold">B. 환경 사이니지 · 대중교통 웨이파인딩</h3>
+              <span class="font-mono-tech text-[11px]" style="color: var(--br-muted)">DIN 1450 · ISO 7001 · NYCTA</span>
+            </div>
+
+            <!-- Overhead Transit Sign Panel -->
+            <div class="p-5 space-y-5" style="background: var(--br-sign-bg); color: var(--br-sign-fg)">
+              <div class="border-t-2 pt-4 flex items-start justify-between gap-4" style="border-color: var(--br-sign-fg)">
+                <div class="flex items-start gap-4">
+                  <!-- Pinned Left Arrow (Vignelli rule: left arrow strictly on left edge) -->
+                  <svg viewBox="0 0 36 36" class="w-9 h-9 shrink-0 mt-1" role="img" aria-label="좌측 방향 화살표">
+                    <path d="M28 18H9M9 18L17 10M9 18L17 26" stroke="#F4F3EF" stroke-width="3.5" stroke-linecap="square" fill="none"/>
+                  </svg>
+                  <div class="space-y-2">
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-sm font-bold tabular" style="background:#2A8C4A; color:#F4F3EF">2</span>
+                      <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-sm font-bold tabular" style="background:#1F5FA8; color:#F4F3EF">1</span>
+                      <span class="font-mono-tech text-xs tracking-wider opacity-80">PLATFORM 1–2</span>
+                    </div>
+                    <div class="text-2xl font-bold tracking-tight leading-none">시청 · 을지로입구 방면</div>
+                    <div class="text-sm font-medium opacity-90">City Hall · Euljiro 1(il)-ga</div>
+                    <div class="text-xs opacity-75 font-jp-editorial">市庁 · 乙支路入口 方面</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Divider + Right-aligned Exit / ISO 7001 Pictograms -->
+              <div class="border-t pt-4 flex items-center justify-between gap-4" style="border-color: #3A3A38">
+                <div class="flex items-center gap-3">
+                  <!-- ISO 7001 Elevator Pictogram -->
+                  <svg viewBox="0 0 36 36" class="w-9 h-9" role="img" aria-label="ISO 7001 엘리베이터 픽토그램">
+                    <rect x="2" y="2" width="32" height="32" rx="2" fill="#F4F3EF"/>
+                    <rect x="9" y="10" width="18" height="20" fill="none" stroke="#141413" stroke-width="2"/>
+                    <circle cx="15" cy="16" r="1.8" fill="#141413"/><rect x="13" y="19" width="4" height="7" fill="#141413"/>
+                    <circle cx="21" cy="16" r="1.8" fill="#141413"/><rect x="19" y="19" width="4" height="7" fill="#141413"/>
+                    <path d="M13 7L15.5 4.5L18 7M23 4.5L20.5 7L18 4.5" stroke="#141413" stroke-width="1.6" fill="none"/>
+                  </svg>
+                  <!-- ISO 7001 Exit Pictogram -->
+                  <svg viewBox="0 0 36 36" class="w-9 h-9" role="img" aria-label="출구 픽토그램">
+                    <rect x="2" y="2" width="32" height="32" rx="2" fill="#EBB33A"/>
+                    <text x="18" y="23" text-anchor="middle" font-size="14" font-weight="800" fill="#141413">4</text>
+                  </svg>
+                  <div>
+                    <div class="text-sm font-bold">4번 출구 · 엘리베이터</div>
+                    <div class="text-xs opacity-80">Exit 4 · Elevator</div>
+                  </div>
+                </div>
+                <!-- Pinned Right Arrow -->
+                <svg viewBox="0 0 32 32" class="w-8 h-8 shrink-0" role="img" aria-label="우측 방향 화살표">
+                  <path d="M6 16H24M24 16L16 8M24 16L16 24" stroke="#EBB33A" stroke-width="3.2" stroke-linecap="square" fill="none"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="p-3 bg-[#FAF8F3] border text-xs space-y-1 leading-relaxed" style="border-color: var(--br-rule); color: var(--br-muted)">
+              <p><strong style="color: var(--br-ink)">거리별 가독성 계산:</strong> 보행자 10m 시인 거리 기준 대문자 높이(Cap-height) 최소 25mm 확보.</p>
+              <p><strong style="color: var(--br-ink)">방향성 규칙:</strong> 좌측 화살표는 좌측 끝, 우측 화살표는 우측 끝에 고정해 순간 오독을 차단합니다.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SPECIMEN 06: ASSERTION-EVIDENCE SLIDE & C4 DIAGRAM (Domain 10)
+           ================================================================= -->
+      <section id="panel-06" data-specimen="06" role="tabpanel" class="hidden space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-base font-semibold">06. Assertion-Evidence 발표 슬라이드 &amp; C4 아키텍처 다이어그램 (Domain 10)</h2>
+          <span class="font-mono-tech text-xs text-[var(--muted-foreground)]">
+            Michael Alley Assertion Headline (Zero Bullet Wall) · Simon Brown C4 Level 2 Container
+          </span>
+        </div>
+
+        <div class="specimen-slide p-6 sm:p-8 space-y-5">
+          <!-- Slide Header: Full-sentence Assertion (never vague "Architecture Overview") -->
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b pb-4" style="border-color: var(--sl-rule)">
+            <div class="space-y-1 max-w-[68ch]">
+              <p class="font-mono-tech text-xs uppercase tracking-wider" style="color: var(--sl-accent)">
+                Design Ops Quarterly Review · Assertion-Evidence Slide
+              </p>
+              <h3 class="text-xl sm:text-2xl font-bold leading-snug tracking-tight">
+                단일 W3C DTCG 토큰 파이프라인과 결정론적 CI 게이트로 멀티플랫폼 테마 결함을 62% 줄였습니다
+              </h3>
+            </div>
+            <span class="font-mono-tech text-xs tabular px-2 py-1 border" style="border-color: var(--sl-rule); color: var(--sl-muted)">
+              SLIDE 04 / 12
+            </span>
+          </div>
+
+          <!-- Visual Evidence Body: Clean Orthogonal C4 Level 2 Container Diagram -->
+          <div class="p-4 border" style="background: var(--sl-panel); border-color: var(--sl-rule)">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs font-mono-tech" style="color: var(--sl-muted)">
+              <span>[C4 Level 2 — Container Diagram] Design System Token &amp; AI-Ready Distribution Pipeline</span>
+              <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 inline-block" style="background:#0F4C75"></span>Core Container</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 inline-block" style="background:#1D6E59"></span>Verified Gate</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 inline-block" style="background:#A8321A"></span>Actor / Agent</span>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 860 250" class="w-full h-auto" role="img" aria-label="C4 레벨 2 디자인 토큰 빌드 및 CI 검증 컨테이너 다이어그램">
+              <defs>
+                <marker id="c4Arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="#49453E"/>
+                </marker>
+              </defs>
+
+              <!-- System Boundary -->
+              <rect x="215" y="12" width="630" height="224" fill="#FAF9F5" stroke="#9B9486" stroke-width="1.2" stroke-dasharray="6 4"/>
+              <text x="228" y="30" font-family="monospace" font-size="11" fill="#57534B">System Boundary: Design Token Platform</text>
+
+              <!-- Actor: Designers & Coding Agents -->
+              <rect x="16" y="76" width="154" height="86" rx="3" fill="#A8321A"/>
+              <text x="93" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#FAF9F5">Designers &amp; Agents</text>
+              <text x="93" y="119" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#F6DFDA">[Person / AI Agent]</text>
+              <text x="93" y="140" text-anchor="middle" font-size="10" fill="#FAF9F5">토큰 수정·llms.txt 조회</text>
+
+              <!-- Container 1: DTCG Token Repo -->
+              <rect x="242" y="76" width="164" height="86" rx="3" fill="#0F4C75"/>
+              <text x="324" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#FAF9F5">DTCG Token SSOT</text>
+              <text x="324" y="119" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#CBE2F0">[JSON · W3C 2025.10]</text>
+              <text x="324" y="140" text-anchor="middle" font-size="10" fill="#FAF9F5">Primitive/Semantic/Comp</text>
+
+              <!-- Container 2: Deterministic Auditor Gate -->
+              <rect x="466" y="46" width="166" height="72" rx="3" fill="#1D6E59"/>
+              <text x="549" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#FAF9F5">Deterministic CI Gate</text>
+              <text x="549" y="86" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#D2EFE6">[Python · Zero-LLM]</text>
+              <text x="549" y="104" text-anchor="middle" font-size="10" fill="#FAF9F5">WCAG/APCA·순환별칭 검사</text>
+
+              <!-- Container 3: Multi-Target Compiler -->
+              <rect x="466" y="142" width="166" height="72" rx="3" fill="#0F4C75"/>
+              <text x="549" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#FAF9F5">Token Compiler</text>
+              <text x="549" y="182" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#CBE2F0">[Style Dictionary CLI]</text>
+              <text x="549" y="200" text-anchor="middle" font-size="10" fill="#FAF9F5">CSS·Swift·Kotlin·Print</text>
+
+              <!-- Container 4: Published Artifacts & llms.txt -->
+              <rect x="688" y="88" width="140" height="90" rx="3" fill="#2E3238"/>
+              <text x="758" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#FAF9F5">Platform Bundles</text>
+              <text x="758" y="131" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#C7CDD6">[npm / SPM / llms.txt]</text>
+              <text x="758" y="152" text-anchor="middle" font-size="10" fill="#FAF9F5">Web·iOS·Android·MCP</text>
+
+              <!-- Orthogonal connectors with verb + protocol labels -->
+              <path d="M170 119 H238" stroke="#49453E" stroke-width="1.5" fill="none" marker-end="url(#c4Arrow)"/>
+              <text x="204" y="110" text-anchor="middle" font-family="monospace" font-size="9" fill="#57534B">PR / Git</text>
+
+              <path d="M406 105 H436 V82 H462" stroke="#49453E" stroke-width="1.5" fill="none" marker-end="url(#c4Arrow)"/>
+              <text x="436" y="69" text-anchor="middle" font-family="monospace" font-size="9" fill="#1D6E59">Audits</text>
+
+              <path d="M406 135 H436 V178 H462" stroke="#49453E" stroke-width="1.5" fill="none" marker-end="url(#c4Arrow)"/>
+              <text x="436" y="196" text-anchor="middle" font-family="monospace" font-size="9" fill="#57534B">Builds</text>
+
+              <path d="M632 82 H660 V118 H684" stroke="#49453E" stroke-width="1.5" fill="none" marker-end="url(#c4Arrow)"/>
+              <path d="M632 178 H660 V148 H684" stroke="#49453E" stroke-width="1.5" fill="none" marker-end="url(#c4Arrow)"/>
+              <text x="660" y="136" text-anchor="middle" font-family="monospace" font-size="9" fill="#57534B">CI</text>
+            </svg>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--sl-muted)">
+            <span>핵심 수치: 테마 불일치 버그 34건 → 13건 (-62%), 컴포넌트 환각(존재하지 않는 토큰 참조) 0건</span>
+            <span class="font-mono-tech">글머리 기호 0개 · 시각 증거 단일 집중</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SPECIMEN 07: SAFETY-CRITICAL HMI & GAME DIEGETIC HUD (Domains 5, 6)
+           ================================================================= -->
+      <section id="panel-07" data-specimen="07" role="tabpanel" class="hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold">07. 안전 필수 차량 HMI 클러스터 &amp; 게임 다이제틱 HUD (Domain 5 · 6)</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="hmiPolarityBtn"
+              type="button"
+              aria-pressed="false"
+              class="tab-btn px-2.5 py-1 text-xs font-mono-tech border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] rounded cursor-pointer"
+            >
+              HMI: 야간 저눈부심 (주간 전환)
+            </button>
+            <button
+              id="hudSafeZoneBtn"
+              type="button"
+              aria-pressed="true"
+              class="tab-btn px-2.5 py-1 text-xs font-mono-tech border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] rounded cursor-pointer"
+            >
+              HUD 시야선 가이드: ON
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Left: ISO 9241 Automotive Instrument Cluster HMI -->
+          <div id="hmiCluster" class="specimen-hmi-night border rounded-sm p-5 space-y-4"
+            style="background: var(--hmi-bg); color: var(--hmi-ink); border-color: var(--hmi-rule)">
+            <div class="flex items-center justify-between text-xs font-mono-tech" style="color: var(--hmi-muted)">
+              <span>ISO 9241-112 AUTOMOTIVE CLUSTER</span>
+              <span>GLANCE BUDGET &lt; 2.0s</span>
+            </div>
+
+            <!-- Redundant safety alert (shape + icon + explicit text + border, never color alone) -->
+            <div class="flex items-center justify-between gap-3 px-3 py-2 border-l-4 text-xs font-semibold"
+              style="background: var(--hmi-warn-bg); color: var(--hmi-warn-ink); border-color: var(--hmi-warn-border)">
+              <div class="flex items-center gap-2">
+                <svg viewBox="0 0 20 20" class="w-4 h-4 shrink-0" role="img" aria-label="결빙 주의 경고 삼각형">
+                  <path d="M10 2L19 18H1L10 2Z" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <line x1="10" y1="7" x2="10" y2="12" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="10" cy="15" r="1.1" fill="currentColor"/>
+                </svg>
+                <span>전방 300m 교량 결빙 주의 · 외기 -2°C</span>
+              </div>
+              <span class="font-mono-tech">CAUTION</span>
+            </div>
+
+            <!-- Core glanceable readout -->
+            <div class="grid grid-cols-3 items-center gap-3 py-2">
+              <!-- Speed -->
+              <div class="space-y-1">
+                <div class="font-mono-tech text-5xl font-bold leading-none tabular">84</div>
+                <div class="font-mono-tech text-xs" style="color: var(--hmi-muted)">km/h · 제한 90</div>
+              </div>
+
+              <!-- Center ADAS Lane Keep Vector -->
+              <div class="flex justify-center">
+                <svg viewBox="0 0 110 92" class="w-28 h-24" role="img" aria-label="차선 유지 보조 주행 표시">
+                  <line x1="26" y1="88" x2="43" y2="12" stroke="currentColor" stroke-width="2" opacity="0.55"/>
+                  <line x1="84" y1="88" x2="67" y2="12" stroke="currentColor" stroke-width="2" opacity="0.55"/>
+                  <line x1="55" y1="84" x2="55" y2="18" stroke="var(--hmi-ok)" stroke-width="2" stroke-dasharray="6 5"/>
+                  <rect x="44" y="54" width="22" height="30" rx="4" fill="var(--hmi-panel)" stroke="var(--hmi-ok)" stroke-width="2"/>
+                </svg>
+              </div>
+
+              <!-- Gear + Range -->
+              <div class="text-right space-y-2 font-mono-tech">
+                <div class="flex justify-end gap-2 text-sm">
+                  <span style="color: var(--hmi-muted)">P</span>
+                  <span style="color: var(--hmi-muted)">R</span>
+                  <span style="color: var(--hmi-muted)">N</span>
+                  <span class="px-1.5 font-bold border" style="border-color: var(--hmi-ok); color: var(--hmi-ok)">D</span>
+                </div>
+                <div class="text-xs" style="color: var(--hmi-muted)">주행 가능</div>
+                <div class="text-lg font-bold tabular">342 km</div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t flex items-center justify-between text-xs font-mono-tech" style="border-color: var(--hmi-rule); color: var(--hmi-muted)">
+              <span>SOC 74% · 회생제동 Lv.2</span>
+              <span>자동 주야간 극성 전환 대응</span>
+            </div>
+          </div>
+
+          <!-- Right: Tactical Game HUD & Diegetic Sightline Layout -->
+          <div class="relative border rounded-sm overflow-hidden min-h-[268px] flex flex-col justify-between p-4"
+            style="background: #14181B; color: #EFF2F5; border-color: #2C343B">
+            <!-- Background horizon wireframe (representing live 3D gameplay space) -->
+            <svg viewBox="0 0 500 280" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+              <line x1="0" y1="158" x2="500" y2="158" stroke="#29323A" stroke-width="1"/>
+              <path d="M0 158 L95 112 L180 144 L290 96 L390 138 L500 116" fill="none" stroke="#303B45" stroke-width="1.2"/>
+              <!-- Subtle center reticle -->
+              <circle cx="250" cy="140" r="14" fill="none" stroke="#EFF2F5" stroke-width="1" opacity="0.45"/>
+              <circle cx="250" cy="140" r="1.8" fill="#EFF2F5" opacity="0.8"/>
+              <!-- Toggleable Sightline & 5% TV Overscan Guide -->
+              <g id="hudGuideOverlay">
+                <rect x="20" y="14" width="460" height="252" fill="none" stroke="#EBB33A" stroke-width="1" stroke-dasharray="4 4" opacity="0.65"/>
+                <rect x="150" y="76" width="200" height="128" fill="none" stroke="#5EC29A" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+                <text x="250" y="70" text-anchor="middle" font-family="monospace" font-size="9" fill="#5EC29A">CENTRAL 40% CLEAR SIGHTLINE</text>
+                <text x="28" y="25" font-family="monospace" font-size="8.5" fill="#EBB33A">5% TV OVERSCAN SAFE ZONE</text>
+              </g>
+            </svg>
+
+            <!-- Perimeter Top: Minimalist Compass Bearing -->
+            <div class="relative z-10 flex items-center justify-between text-xs font-mono-tech px-2 pt-2">
+              <span class="px-2 py-0.5" style="background: rgba(16,20,24,0.82); border: 1px solid #3A444E">
+                OBJECTIVE · 140m
+              </span>
+              <span class="px-3 py-0.5 tabular" style="background: rgba(16,20,24,0.82); border: 1px solid #3A444E">
+                NW · 345 · <strong style="color:#EBB33A">N 004°</strong> · 015 · NE
+              </span>
+              <span class="px-2 py-0.5" style="background: rgba(16,20,24,0.82); border: 1px solid #3A444E">
+                60 FPS
+              </span>
+            </div>
+
+            <!-- Perimeter Bottom: Colorblind-safe Patterned Status & Diegetic Ammo + Gamepad Prompts -->
+            <div class="relative z-10 flex flex-wrap items-end justify-between gap-3 px-2 pb-2">
+              <!-- Health / Shield (shape + diagonal hatch pattern + numeric readout) -->
+              <div class="p-2.5 space-y-1.5 min-w-[170px]" style="background: rgba(16,20,24,0.86); border: 1px solid #3A444E">
+                <div class="flex justify-between font-mono-tech text-[11px]">
+                  <span>SHIELD (▲)</span>
+                  <span class="tabular" style="color:#72C2E3">68 / 100</span>
+                </div>
+                <div class="h-2 w-full bg-[#242C33] overflow-hidden">
+                  <div class="h-full" style="width:68%; background: repeating-linear-gradient(45deg, #72C2E3, #72C2E3 4px, #3E8BB0 4px, #3E8BB0 8px)"></div>
+                </div>
+                <div class="flex justify-between font-mono-tech text-[11px] pt-0.5">
+                  <span>HEALTH (+)</span>
+                  <span class="tabular" style="color:#5EC29A">92 / 100</span>
+                </div>
+                <div class="h-2 w-full bg-[#242C33]">
+                  <div class="h-full" style="width:92%; background:#5EC29A"></div>
+                </div>
+              </div>
+
+              <!-- Diegetic Ammo & Gamepad Focus Prompts -->
+              <div class="p-2.5 text-right space-y-1.5" style="background: rgba(16,20,24,0.86); border: 1px solid #3A444E">
+                <div class="font-mono-tech text-2xl font-bold leading-none tabular">
+                  24 <span class="text-xs font-normal text-[#9BA3B0]">/ 96</span>
+                </div>
+                <div class="flex items-center justify-end gap-2 font-mono-tech text-[11px] text-[#C7D0D9]">
+                  <span><kbd class="px-1 border border-[#5B6672]">LB</kbd> 스캔</span>
+                  <span><kbd class="px-1 border border-[#5B6672]">Y</kbd> 교체</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SPECIMEN 08: MULTILINGUAL (AR/JA) + MOTION LAB + SLOP BEFORE/AFTER
+           ================================================================= -->
+      <section id="panel-08" data-specimen="08" role="tabpanel" class="hidden space-y-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-base font-semibold">08. 다국어(아랍어 RTL · 일본어 JLREQ) · 스프링 모션 · AI 슬롭 비교 (Domain 11 · 12)</h2>
+          <span class="font-mono-tech text-xs text-[var(--muted-foreground)]">
+            ALREQ Logical CSS · JLREQ Ma &amp; Kinsoku · Material 3 Expressive Springs · Anti-Slop Contrast
+          </span>
+        </div>
+
+        <div class="specimen-scripts p-5 sm:p-6 space-y-6">
+          <!-- Row 1: Arabic RTL (ALREQ) & Japanese (JLREQ) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Arabic RTL Card using Logical Properties -->
+            <div dir="rtl" lang="ar" class="p-5 border space-y-3"
+              style="background: var(--sc-panel); border-color: var(--sc-rule); border-inline-start: 4px solid var(--sc-accent)">
+              <div class="flex items-center justify-between text-xs font-mono-tech" style="color: var(--sc-muted)">
+                <span>W3C ALREQ · dir="rtl" · CSS Logical</span>
+                <span>مِرآة الاتجاه</span>
+              </div>
+              <h3 class="font-ar-rtl text-lg font-bold">
+                نظام تصميم متعدد اللغات يحترم اتجاه القراءة
+              </h3>
+              <p class="font-ar-rtl text-sm" style="color: var(--sc-ink)">
+                يعتمد التخطيط العربي على تدفّق القراءة من اليمين إلى اليسار مع ارتفاع أسطر مريح للتشكيل،
+                دون تباعد أحرف مصطنع يكسر اتصال الحروف.
+              </p>
+              <div class="pt-2 border-t flex items-center justify-between gap-2 text-xs" style="border-color: var(--sc-rule)">
+                <span class="inline-flex items-center gap-1.5 font-medium" style="color: var(--sc-accent)">
+                  <span>متابعة القراءة</span>
+                  <!-- Directional arrow mirrored for RTL (points left = forward) -->
+                  <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" role="img" aria-label="RTL 다음 방향 화살표">
+                    <path d="M12 8H4M4 8L7.5 4.5M4 8L7.5 11.5" stroke="currentColor" stroke-width="1.6" fill="none"/>
+                  </svg>
+                </span>
+                <!-- Media play button MUST NOT mirror in RTL -->
+                <span dir="ltr" class="font-mono-tech text-[11px] px-2 py-0.5 border" style="border-color: var(--sc-rule); color: var(--sc-muted)">
+                  ▶ 재생 아이콘은 비반전 유지
+                </span>
+              </div>
+            </div>
+
+            <!-- Japanese Editorial Card honoring Ma & JLREQ -->
+            <div lang="ja" class="p-5 border space-y-3" style="background: var(--sc-panel); border-color: var(--sc-rule)">
+              <div class="flex items-center justify-between text-xs font-mono-tech" style="color: var(--sc-muted)">
+                <span>W3C JLREQ · line-break: strict · 間(Ma)</span>
+                <span>デジタル庁準拠</span>
+              </div>
+              <h3 class="font-jp-editorial text-lg font-bold tracking-[0.02em]">
+                余白と禁則処理が支える日本語組版の静謐さ
+              </h3>
+              <p class="font-jp-editorial text-sm leading-[1.8]" style="color: var(--sc-ink)">
+                日本語インターフェースでは、漢字・仮名の視覚密度を整え、句読点や閉じ括弧が行頭に孤立しない
+                禁則処理を徹底します。過剰な装飾を排し、適切な「間」を設けることで可読性が高まります。
+              </p>
+              <div class="pt-2 border-t flex items-center justify-between text-xs font-mono-tech" style="border-color: var(--sc-rule); color: var(--sc-muted)">
+                <span>行間 1.8 · 約物調整</span>
+                <span>装飾グラデーション不使用</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Interactive Spring Physics Comparator -->
+          <div id="motionLab" class="p-4 border space-y-3" style="background: #FDFCF9; border-color: var(--sc-rule)">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">인터랙티브 모션 물리 비교 (Material 3 Expressive Springs vs. Reduced Motion)</h3>
+                <p class="text-xs" style="color: var(--sc-muted)">
+                  GPU 합성 속성(<code class="font-mono-tech">transform</code>, <code class="font-mono-tech">opacity</code>)만 사용하며
+                  <code class="font-mono-tech">prefers-reduced-motion</code> 시 공간 이동을 축소합니다.
+                </p>
+              </div>
+              <button
+                id="triggerMotionBtn"
+                type="button"
+                class="tab-btn px-3 py-1.5 text-xs font-mono-tech font-semibold border cursor-pointer"
+                style="background: #1B5E4B; color: #FAF8F4; border-color: #1B5E4B"
+              >
+                모션 비교 실행 (Toggle)
+              </button>
+            </div>
+
+            <div class="space-y-2.5 text-xs font-mono-tech">
+              <div class="grid grid-cols-1 sm:grid-cols-[248px_1fr] items-center gap-2">
+                <span style="color: var(--sc-ink)">1. Spatial Spring (이동·리사이즈)</span>
+                <div class="h-8 px-1.5 flex items-center border" style="background: var(--sc-panel); border-color: var(--sc-rule)">
+                  <div class="motion-puck spring-spatial w-14 h-5 flex items-center justify-center text-[10px]" style="background:#0F4C75; color:#FAF8F4">SPATIAL</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-[248px_1fr] items-center gap-2">
+                <span style="color: var(--sc-ink)">2. Effects Spring (오버슈트 0)</span>
+                <div class="h-8 px-1.5 flex items-center border" style="background: var(--sc-panel); border-color: var(--sc-rule)">
+                  <div class="motion-puck spring-effects w-14 h-5 flex items-center justify-center text-[10px]" style="background:#1B5E4B; color:#FAF8F4">EFFECTS</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-[248px_1fr] items-center gap-2">
+                <span style="color: var(--sc-muted)">3. Reduced-Motion Fallback</span>
+                <div class="h-8 px-1.5 flex items-center border" style="background: var(--sc-panel); border-color: var(--sc-rule)">
+                  <div class="motion-puck reduced-fallback w-14 h-5 flex items-center justify-center text-[10px]" style="background:#58524A; color:#FAF8F4">FADE</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Visual Before vs. After (AI Slop vs. System Craft SVG Diagram) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 border space-y-2" style="background: #FDFCF9; border-color: var(--sc-rule)">
+              <div class="flex items-center justify-between text-xs font-mono-tech">
+                <span class="font-bold" style="color: #A8321A">BEFORE · 전형적 AI 슬롭 패턴 (차단 대상)</span>
+                <span style="color: var(--sc-muted)">3+ Slop Families</span>
+              </div>
+              <svg viewBox="0 0 360 148" class="w-full h-auto" role="img" aria-label="전형적인 AI 슬롭 UI 패턴 도해: 보라-시안 그라데이션, 중앙 정렬 히어로, 동일 카드 3개, 공허한 카피">
+                <defs>
+                  <linearGradient id="slopDemoBg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#1E1B4B"/>
+                    <stop offset="55%" stop-color="#312E81"/>
+                    <stop offset="100%" stop-color="#164E63"/>
+                  </linearGradient>
+                </defs>
+                <rect width="360" height="148" rx="4" fill="url(#slopDemoBg)"/>
+                <circle cx="80" cy="30" r="38" fill="#818CF8" opacity="0.22"/>
+                <circle cx="290" cy="40" r="44" fill="#22D3EE" opacity="0.18"/>
+                <!-- Generic centered hero -->
+                <rect x="122" y="14" width="116" height="12" rx="6" fill="#A5B4FC" opacity="0.35"/>
+                <text x="180" y="23" text-anchor="middle" font-size="7.5" fill="#E0E7FF">GENERIC AI BADGE</text>
+                <text x="180" y="43" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C4B5FD">과장된 AI 슬로건 중앙 헤드라인</text>
+                <rect x="144" y="51" width="72" height="16" rx="8" fill="#6366F1"/>
+                <text x="180" y="62" text-anchor="middle" font-size="7.5" fill="#FFFFFF">Get Started</text>
+                <!-- Identical 3 rounded cards -->
+                <rect x="20" y="80" width="98" height="54" rx="12" fill="#FFFFFF" fill-opacity="0.1" stroke="#A5B4FC" stroke-opacity="0.35"/>
+                <rect x="131" y="80" width="98" height="54" rx="12" fill="#FFFFFF" fill-opacity="0.1" stroke="#A5B4FC" stroke-opacity="0.35"/>
+                <rect x="242" y="80" width="98" height="54" rx="12" fill="#FFFFFF" fill-opacity="0.1" stroke="#A5B4FC" stroke-opacity="0.35"/>
+                <text x="69" y="108" text-anchor="middle" font-size="8" fill="#E0E7FF">Card 1 · 10x Fast</text>
+                <text x="180" y="108" text-anchor="middle" font-size="8" fill="#E0E7FF">Card 2 · Seamless</text>
+                <text x="291" y="108" text-anchor="middle" font-size="8" fill="#E0E7FF">Card 3 · Magic</text>
+              </svg>
+              <p class="text-xs leading-relaxed" style="color: var(--sc-muted)">
+                보라-시안 그라데이션 + 흐릿한 광원 오브 + 중앙 정렬 과장 카피 + 동일 규격 3단 둥근 카드.
+              </p>
+            </div>
+
+            <div class="p-4 border space-y-2" style="background: #FDFCF9; border-color: var(--sc-rule)">
+              <div class="flex items-center justify-between text-xs font-mono-tech">
+                <span class="font-bold" style="color: #1B5E4B">AFTER · 시스템 기반 도메인 크래프트</span>
+                <span style="color: var(--sc-muted)">0 P0 · 0 P1 PASS</span>
+              </div>
+              <svg viewBox="0 0 360 148" class="w-full h-auto" role="img" aria-label="디자인 시스템 기반 크래프트 레이아웃 도해: 비대칭 그리드, 실선 위계, 실측 데이터 증거">
+                <rect width="360" height="148" fill="#FAF7F0" stroke="#D0C9BC" stroke-width="1"/>
+                <!-- Top hairline header -->
+                <line x1="16" y1="24" x2="344" y2="24" stroke="#181614" stroke-width="1.2"/>
+                <text x="16" y="17" font-family="monospace" font-size="8" font-weight="700" fill="#181614">KROMA COMPILER</text>
+                <text x="344" y="17" text-anchor="end" font-family="monospace" font-size="7.5" fill="#59534B">DOCS · CLI · v2.4</text>
+                <!-- Asymmetric 40/60 split -->
+                <text x="16" y="46" font-size="12" font-weight="800" fill="#181614">단일 토큰 소스로</text>
+                <text x="16" y="62" font-size="12" font-weight="800" fill="#181614">4개 플랫폼을 빌드</text>
+                <text x="16" y="80" font-size="8" fill="#59534B">W3C DTCG 2025.10 JSON을</text>
+                <text x="16" y="92" font-size="8" fill="#59534B">CSS·Swift·Kotlin으로 검증 출력</text>
+                <rect x="16" y="106" width="84" height="22" rx="2" fill="#A8321A"/>
+                <text x="58" y="120" text-anchor="middle" font-size="8" font-weight="700" fill="#FAF7F0">CLI 설치 가이드</text>
+                <!-- Right: Real product terminal evidence instead of filler blob -->
+                <rect x="166" y="34" width="178" height="98" fill="#141619" stroke="#2D323A" stroke-width="1"/>
+                <text x="176" y="52" font-family="monospace" font-size="7.5" fill="#9BA3B0">$ kroma build tokens.json</text>
+                <text x="176" y="68" font-family="monospace" font-size="7.5" fill="#5EC29A">[PASS] 37 tokens · WCAG AAA</text>
+                <text x="176" y="84" font-family="monospace" font-size="7.5" fill="#E6E8EC">→ dist/web.css      (2.1 KB)</text>
+                <text x="176" y="98" font-family="monospace" font-size="7.5" fill="#E6E8EC">→ dist/Tokens.swift (3.4 KB)</text>
+                <text x="176" y="112" font-family="monospace" font-size="7.5" fill="#EBB33A">→ dist/llms.txt     (1.8 KB)</text>
+              </svg>
+              <p class="text-xs leading-relaxed" style="color: var(--sc-muted)">
+                비대칭 40/60 분할 + 실선 위계 + 제품 실물 증거(CLI 출력) + 구체적 동사-명사 카피 + 검증된 OKLCH 명암비.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabList = document.getElementById("specimenTabs");
+      const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[data-specimen]'));
+      const viewModeBtn = document.getElementById("viewModeBtn");
+      let showAll = false;
+      let activeTabId = "01";
+
+      function renderView() {
+        tabs.forEach((t) => {
+          const isSelected = !showAll && t.dataset.tab === activeTabId;
+          t.setAttribute("aria-selected", String(isSelected));
+        });
+        panels.forEach((p) => {
+          const visible = showAll || p.dataset.specimen === activeTabId;
+          p.classList.toggle("hidden", !visible);
+        });
+        viewModeBtn.textContent = showAll ? "탭별 집중 보기로 전환" : "전체 8개 표본 한눈에 보기";
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => {
+          showAll = false;
+          activeTabId = tab.dataset.tab;
+          renderView();
+        });
+        tab.addEventListener("keydown", (e) => {
+          let next = null;
+          if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = tabs.length - 1;
+          if (next !== null) {
+            e.preventDefault();
+            showAll = false;
+            activeTabId = tabs[next].dataset.tab;
+            renderView();
+            tabs[next].focus();
+          }
+        });
+      });
+
+      viewModeBtn.addEventListener("click", () => {
+        showAll = !showAll;
+        renderView();
+      });
+
+      // Specimen 03: NO_COLOR toggle
+      const noColorToggle = document.getElementById("noColorToggle");
+      const cliFrame = document.getElementById("cliFrame");
+      const cliEnvLabel = document.getElementById("cliEnvLabel");
+      noColorToggle.addEventListener("click", () => {
+        const isNoColor = cliFrame.classList.toggle("no-color-mode");
+        noColorToggle.setAttribute("aria-pressed", String(isNoColor));
+        noColorToggle.textContent = isNoColor ? "NO_COLOR=1 (무채색 모드 활성)" : "NO_COLOR=0 (토글 테스트)";
+        cliEnvLabel.textContent = isNoColor ? "TERM=dumb · NO_COLOR=1" : "TERM=xterm-256color · NO_COLOR=0";
+      });
+
+      // Specimen 07: HMI Day/Night Polarity Toggle
+      const hmiBtn = document.getElementById("hmiPolarityBtn");
+      const hmiCluster = document.getElementById("hmiCluster");
+      let isDay = false;
+      hmiBtn.addEventListener("click", () => {
+        isDay = !isDay;
+        hmiCluster.classList.toggle("specimen-hmi-day", isDay);
+        hmiCluster.classList.toggle("specimen-hmi-night", !isDay);
+        hmiBtn.setAttribute("aria-pressed", String(isDay));
+        hmiBtn.textContent = isDay ? "HMI: 주간 고휘도 (야간 전환)" : "HMI: 야간 저눈부심 (주간 전환)";
+      });
+
+      // Specimen 07: HUD Sightline Overlay Toggle
+      const hudBtn = document.getElementById("hudSafeZoneBtn");
+      const hudOverlay = document.getElementById("hudGuideOverlay");
+      let showHudGuide = true;
+      hudBtn.addEventListener("click", () => {
+        showHudGuide = !showHudGuide;
+        hudOverlay.style.display = showHudGuide ? "inline" : "none";
+        hudBtn.setAttribute("aria-pressed", String(showHudGuide));
+        hudBtn.textContent = showHudGuide ? "HUD 시야선 가이드: ON" : "HUD 시야선 가이드: OFF";
+      });
+
+      // Specimen 08: Interactive Spring Motion Comparator
+      const motionBtn = document.getElementById("triggerMotionBtn");
+      const motionLab = document.getElementById("motionLab");
+      motionBtn.addEventListener("click", () => {
+        motionLab.classList.toggle("motion-active");
+      });
+
+      renderView();
+    })();
+  </script>
+</body>
+</html>
