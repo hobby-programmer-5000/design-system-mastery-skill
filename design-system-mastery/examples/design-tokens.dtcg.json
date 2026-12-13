@@ -1,5 +1,5 @@
 {
-  "$description": "W3C DTCG 2025.10 3-tier starter token set (Warm Archival Editorial — Anti-Slop Reference)",
+  "$description": "W3C DTCG 2025.10 3-tier starter token set (Warm Archival Editorial — Light & Dark Verified)",
   "primitive": {
     "color": {
       "$type": "color",
@@ -7,6 +7,7 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [0.982, 0.006, 85],
+          "alpha": 1,
           "hex": "#FAF8F5"
         },
         "$description": "Warm archival paper canvas"
@@ -15,6 +16,7 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [0.952, 0.009, 84],
+          "alpha": 1,
           "hex": "#F2EFE9"
         },
         "$description": "Subtle recessed panel surface"
@@ -23,14 +25,16 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [0.855, 0.011, 80],
+          "alpha": 1,
           "hex": "#D6D1C7"
         },
-        "$description": "Hairline divider tone"
+        "$description": "Hairline divider tone (light mode)"
       },
       "ink-600": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.455, 0.010, 62],
+          "components": [0.455, 0.01, 62],
+          "alpha": 1,
           "hex": "#5C564F"
         },
         "$description": "Secondary ink tone meeting WCAG AA on paper-50"
@@ -39,22 +43,63 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [0.215, 0.008, 58],
+          "alpha": 1,
           "hex": "#1C1917"
         },
         "$description": "Primary warm charcoal ink (avoids pure #000000 halation)"
       },
-      "vermilion-600": {
+      "obsidian-950": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.515, 0.165, 31],
-          "hex": "#B53A1B"
+          "components": [0.185, 0.007, 58],
+          "alpha": 1,
+          "hex": "#151311"
         },
-        "$description": "Editorial vermilion accent"
+        "$description": "Tinted dark mode canvas (avoids pure #000000 OLED halation)"
+      },
+      "obsidian-900": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.235, 0.008, 58],
+          "alpha": 1,
+          "hex": "#211E1B"
+        },
+        "$description": "Dark mode raised surface"
+      },
+      "stone-200": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.905, 0.009, 82],
+          "alpha": 1,
+          "hex": "#E3DED6"
+        },
+        "$description": "Dark mode secondary ink meeting WCAG AAA and advisory APCA"
+      },
+      "vermilion": {
+        "$root": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.515, 0.165, 31],
+            "alpha": 1,
+            "hex": "#B53A1B"
+          },
+          "$description": "Default editorial vermilion accent (W3C DTCG 2025.10 $root group token)"
+        },
+        "soft": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [0.855, 0.088, 36],
+            "alpha": 1,
+            "hex": "#FFC2AB"
+          },
+          "$description": "Dark mode editorial vermilion meeting WCAG AAA on obsidian-950"
+        }
       },
       "pine-600": {
         "$value": {
           "colorSpace": "oklch",
           "components": [0.465, 0.092, 162],
+          "alpha": 1,
           "hex": "#1F6B4E"
         },
         "$description": "Semantic positive / verified pine green"
@@ -63,6 +108,7 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [0.525, 0.118, 72],
+          "alpha": 1,
           "hex": "#8A5A12"
         },
         "$description": "Semantic warning ochre"
@@ -99,6 +145,18 @@
         "$value": ["IBM Plex Mono", "ui-monospace", "monospace"],
         "$description": "Code and tabular data stack"
       }
+    },
+    "motion": {
+      "duration-fast": {
+        "$type": "duration",
+        "$value": { "value": 180, "unit": "ms" },
+        "$description": "Crisp effects transition settle duration"
+      },
+      "easing-standard": {
+        "$type": "cubicBezier",
+        "$value": [0.2, 0.0, 0.0, 1.0],
+        "$description": "Decelerated spatial curve with zero overshoot"
+      }
     }
   },
   "semantic": {
@@ -106,7 +164,7 @@
       "$type": "color",
       "surface-canvas": {
         "$value": "{primitive.color.paper-50}",
-        "$description": "Default page background"
+        "$description": "Default light page background"
       },
       "surface-raised": {
         "$value": "{primitive.color.paper-100}",
@@ -125,7 +183,7 @@
         "$description": "Secondary labels, captions, and metadata"
       },
       "accent-primary": {
-        "$value": "{primitive.color.vermilion-600}",
+        "$value": "{primitive.color.vermilion.$root}",
         "$description": "Primary interactive focus and editorial highlight"
       },
       "status-success": {
@@ -137,11 +195,69 @@
         "$description": "Non-blocking caution states"
       }
     },
+    "dark": {
+      "$type": "color",
+      "surface-canvas": {
+        "$value": "{primitive.color.obsidian-950}",
+        "$description": "Default dark page background"
+      },
+      "surface-raised": {
+        "$value": "{primitive.color.obsidian-900}",
+        "$description": "Dark elevated panel background"
+      },
+      "ink-primary": {
+        "$value": "{primitive.color.paper-50}",
+        "$description": "Dark primary ink"
+      },
+      "ink-muted": {
+        "$value": "{primitive.color.stone-200}",
+        "$description": "Dark muted ink meeting WCAG AAA and advisory APCA"
+      },
+      "accent-primary": {
+        "$value": "{primitive.color.vermilion.soft}",
+        "$description": "Dark editorial vermilion accent"
+      }
+    },
     "spacing": {
       "$type": "dimension",
       "inline-tight": { "$value": "{primitive.space.2}" },
       "inline-default": { "$value": "{primitive.space.4}" },
       "section-gap": { "$value": "{primitive.space.16}" }
+    },
+    "border": {
+      "hairline": {
+        "$type": "border",
+        "$value": {
+          "color": "{semantic.color.border-subtle}",
+          "width": { "value": 1, "unit": "px" },
+          "style": "solid"
+        },
+        "$description": "Composite 1px structural hairline rule"
+      }
+    },
+    "transition": {
+      "ui-fade": {
+        "$type": "transition",
+        "$value": {
+          "duration": "{primitive.motion.duration-fast}",
+          "delay": { "value": 0, "unit": "ms" },
+          "timingFunction": "{primitive.motion.easing-standard}"
+        },
+        "$description": "Composite compositor-safe UI fade transition"
+      }
+    },
+    "typography": {
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.body}",
+          "fontSize": { "value": 16, "unit": "px" },
+          "fontWeight": 400,
+          "letterSpacing": { "value": 0, "unit": "px" },
+          "lineHeight": 1.55
+        },
+        "$description": "Composite fluent body typography token"
+      }
     }
   },
   "component": {

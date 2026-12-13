@@ -25,7 +25,7 @@
 - No unmodified `Inter`-only font stack or gradient-clipped display headlines.
 - No emoji used as functional UI icons (strictly crisp inline SVG geometry).
 - No pure `#000000` on `#FFFFFF` halation pairs on digital UI surfaces.
-- No hollow AI marketing slogans; all copy passes `anti-slop-editor`.
+- No hollow AI marketing slogans; all copy passes `design_auditor.py audit-copy`.
 
 ## 4. Color Palette & Contrast Targets (OKLCH / W3C DTCG 2025.10)
 - **Editorial Paper & Ink:** Canvas `#FAF7F0` (`oklch(0.976 0.010 85)`), Raised `#F1ECE1`, Primary Ink `#181614` (WCAG >= 16:1, APCA `|Lc|` >= 100), Muted Ink `#59534B` (WCAG >= 7:1, APCA `|Lc|` >= 75), Vermilion Accent `#A8321A` (WCAG >= 6:1).
@@ -51,4 +51,4 @@
 
 ## 8. Voice & Microcopy Rules
 - **Tone:** Technical curator register in Korean with exact international terminology. Active verbs, real domain numbers, zero marketing fluff.
-- **Verification:** All prose checked via `anti-slop-editor` and all markup/tokens checked via `design_auditor.py`.
+- **Verification:** All prose, markup, and tokens checked via `design_auditor.py` (`audit-copy`, `audit-code`, `audit-tokens`, `audit-brief`).

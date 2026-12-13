@@ -1,121 +1,151 @@
-# Global Design Systems, W3C DTCG 2025.10 Tokens & Multilingual Engineering
+# Global Open-Source Design Systems, W3C DTCG 2025.10 Tokens & Multilingual Engineering
 
-Technical foundations for building platform-neutral, perceptually accurate, multilingual, and
-AI-ready design systems.
+Technical foundations for building platform-neutral, perceptually accurate, CVD-safe, multilingual,
+open-source, and AI-ready design systems.
 
 ---
 
-## 1. W3C Design Tokens `2025.10` & Three-Tier Token Architecture
+## 1. W3C DTCG `2025.10` Specification & Three-Tier Token Architecture
 
-The W3C Design Tokens Community Group (DTCG) published its first stable specification (`2025.10`,
-October 2025) across three interoperable modules: **Format Module**, **Color Module** (supporting
-CSS Color 4 spaces including `oklch` and Display P3), and **Resolver Module** (multi-brand /
-multi-theme alias resolution).
+The W3C Design Tokens Community Group (DTCG) published its stable `2025.10` **Final Community Group
+Report** on 28 October 2025 (note: a Community Group Report, not a W3C Recommendation) across three
+interoperable modules:
 
-### 1.1 Three-Tier Token Separation (Nathan Curtis / EightShapes + DTCG)
+1. **Format Module (`designtokens.org/tr/2025.10/format/`):**
+   - Reserves `$`-prefixed keys exclusively for specification metadata: `$value`, `$type`,
+     `$description`, `$extensions`, `$deprecated`, `$extends`, and `$root`.
+   - **`$root` Group Tokens:** Allows a group itself to carry a default token value alongside child
+     tokens (e.g., `color.accent.$root` plus `color.accent.hover`).
+   - **Token Types:** Primitive types (`color`, `dimension`, `fontFamily`, `fontWeight`, `duration`,
+     `cubicBezier`, `number`) and composite types (`strokeStyle`, `border`, `transition`, `shadow`,
+     `gradient`, `typography`).
+   - **References & Inheritance:** Curly-brace dot-path aliases (`"{primitive.color.ink-900}"`) and
+     JSON Pointer `$ref` / `$extends` group extension with strict circular-reference prevention.
+2. **Color Module (`designtokens.org/tr/2025.10/color/`):**
+   - Represents colors as structured JSON objects with:
+     - `colorSpace` (required): `"srgb"`, `"srgb-linear"`, `"hsl"`, `"hwb"`, `"lab"`, `"lch"`,
+       `"oklab"`, `"oklch"`, `"display-p3"`, `"a98-rgb"`, `"prophoto-rgb"`, `"rec2020"`, `"xyz-d65"`,
+       or `"xyz-d50"`.
+     - `components` (required): 3-element array of numeric channel values or the `"none"` keyword.
+     - `alpha` (optional): number in `[0, 1]` (defaults to `1`).
+     - `hex` (optional): 6-digit `#RRGGBB` sRGB fallback string.
+3. **Resolver Module (`designtokens.org/tr/2025.10/resolver/`):**
+   - Governs multi-context theming (light/dark, brand, density, high-contrast) without duplicating
+     token trees via top-level `sets`, `modifiers` (mapping `contexts` and optional `default`), and
+     ordered `resolutionOrder`.
+   - See runnable examples: [../examples/design-tokens.dtcg.json](../examples/design-tokens.dtcg.json)
+     and [../examples/tokens.resolver.json](../examples/tokens.resolver.json).
 
-Never bind components directly to raw hex or pixel values. Route every design decision through
-three strict layers:
+### 1.1 Three-Tier Token Separation (Nathan Curtis + Empirical Design Systems Practice)
 
-1. **Tier 1: Primitive (Reference) Tokens.** Context-free raw options
-   (`color.stone.50`, `color.stone.900`, `color.terracotta.600`, `space.4`). Never referenced
-   directly inside UI components.
+Empirical studies of design systems (Lamine & Cheng, 2022 *EMSE*; Palomino et al., 2025 *IJHCI*)
+confirm that sustainable developer experience depends on separating stable raw primitives from
+semantic intent:
+
+1. **Tier 1: Primitive (Reference) Tokens.** Context-free options (`primitive.color.paper-50`,
+   `primitive.space.4`). Never referenced directly inside UI components.
 2. **Tier 2: Semantic (System) Tokens.** Design intent independent of specific widgets
-   (`color.surface.canvas`, `color.surface.raised`, `color.ink.primary`, `color.ink.muted`,
-   `color.border.subtle`, `color.status.danger`). Swapping light/dark/high-contrast themes or
-   sub-brands happens strictly by remapping Tier 2 aliases to Tier 1 primitives.
-3. **Tier 3: Component Tokens (Optional, Selective).** Scoped overrides only when a component
-   must diverge from global semantic rules (`button.primary.bg`, `input.border.focus`).
-
-### 1.2 DTCG `2025.10` JSON Conventions
-
-- Reserve `$`-prefixed keys strictly for specification metadata: `$value`, `$type`, `$description`,
-  `$extensions`, `$deprecated`.
-- Alias syntax uses curly-brace dot paths: `"{primitive.color.stone.900}"`.
-- Declare `$type` at group level when all sibling tokens share a type to reduce verbosity.
-- See [../examples/design-tokens.dtcg.json](../examples/design-tokens.dtcg.json) for a runnable
-  starter file validated by `design_auditor.py audit-tokens`.
+   (`semantic.color.surface-canvas`, `semantic.color.ink-primary`, `semantic.color.border-subtle`,
+   `semantic.color.status-danger`). Light/dark/high-contrast/brand swaps remap Tier 2 aliases only.
+3. **Tier 3: Component Tokens (Optional, Selective).** Scoped overrides when a component diverges
+   from global semantic defaults (`component.button.primary-bg` → `{semantic.color.accent-primary}`).
 
 ---
 
-## 2. Color Science & Dual Contrast Engineering
+## 2. Color Science, Gamut Mapping, Contrast & CVD Engineering
 
-### 2.1 Perceptual Color Spaces (`OKLab` / `OKLCH` & `HCT`)
+### 2.1 Perceptual Color Spaces & CSS Color 4 Gamut Mapping
 
-- **Why HSL fails:** Two HSL colors at `L=50%` (e.g., yellow `#FFFF00` vs. blue `#0000FF`) have
-  wildly different perceived luminance and contrast ratios.
-- **OKLCH (Björn Ottosson, CSS Color 4):** Coordinates `L` (perceptual lightness `0–1`), `C`
-  (chroma `0–0.4`), `H` (hue angle `0–360deg`). Holding `L` constant across hues yields consistent
-  readability and predictable contrast ladders; dark/light mode ramps become deterministic math.
-- **Google Material HCT (Hue, Chroma, Tone):** Combines CAM16 hue/chroma with CIE `L*` tone (`0–100`)
-  so tone delta directly guarantees contrast (`ΔTone >= 40` ≈ WCAG 3:1, `ΔTone >= 50` ≈ 4.5:1).
+- **Why HSL fails:** Equal HSL `L=50%` produces wildly inconsistent luminance across hues (`#FFFF00`
+  vs. `#0000FF`), breaking contrast predictability.
+- **OKLab / OKLCH (Ottosson, 2020–2025; W3C CSS Color 4):** Coordinates `L` (perceptual lightness
+  `0–1`), `C` (chroma `>= 0`), `H` (hue angle `0–360deg`). Holding `L` constant yields predictable
+  readability across hues; `color-mix(in oklch, ...)` and `light-dark()` eliminate muddy sRGB
+  midpoints and duplicate theme media queries.
+- **Hue-Preserving Gamut Mapping (CSS Color 4 §14):** When converting wide-gamut `oklch()` or
+  `display-p3` colors into sRGB, reduce OKLCH Chroma (`C`) via binary search while holding `L` and
+  `H` fixed until the color enters the sRGB gamut—avoiding abrupt channel clipping and hue shifts.
+- **Material HCT (Apache-2.0 `material-color-utilities`):** Pairs CAM16 hue/chroma with CIE `L*`
+  tone (`0–100`) so tone deltas approximate WCAG contrast (`ΔTone >= 40` ≈ 3:1, `ΔTone >= 50` ≈ 4.5:1).
 
-### 2.2 Dual Contrast Gate: WCAG 2.2 + APCA (WCAG 3 Draft)
+### 2.2 Normative WCAG 2.2 vs. Informative/Advisory APCA
 
-Use both formulas: WCAG 2.2 for legal/enterprise compliance and APCA (`Lc`) for real optical
-readability across dark/light polarity and font weight/size:
+**Critical Standards Boundary:** **WCAG 2.2** (W3C Recommendation, 5 October 2023) is the sole
+normative, legally referenced accessibility contrast standard (sRGB linearization threshold
+`0.04045`, relative luminance `(L1 + 0.05) / (L2 + 0.05)`). By contrast, **WCAG 3.0** remains a
+W3C Working Draft (10 September 2026) whose exploratory contrast method is undecided; **APCA** is
+non-normative and carries separate creator licensing/trademark terms. Always pass WCAG 2.2 as the
+mandatory P0 gate and use APCA `Lc` strictly as an **advisory perceptual diagnostic** (especially
+for dark-mode legibility):
 
-| Use Case | WCAG 2.2 Minimum | APCA `|Lc|` Target | Notes |
+| Use Case | Normative WCAG 2.2 Gate | Advisory APCA `|Lc|` Reference | Notes |
 |---|---|---|---|
-| Body text (`14–16px`, weight `400`) | `>= 4.5:1` (AA) / `>= 7.0:1` (AAA) | `>= 75` (fluent reading) | Avoid pure `#000`/`#FFF` halation on OLED dark surfaces. |
-| Large / UI headings (`>= 24px` or `18.66px` bold) | `>= 3.0:1` (AA) | `>= 60` (content) / `>= 45` (large headline) | Dark mode often needs slightly higher `Lc` than WCAG 2 predicts. |
-| Non-text UI borders, focus rings, icons, chart series | `>= 3.0:1` (SC 1.4.11) | `>= 45` (spot/UI) | Focus ring must remain distinct against both adjacent surface and component fill. |
-| Disabled states / decorative dividers | Exempt under WCAG 2.2, keep legible | `>= 30` minimum if users must read label | Never hide critical state text below readable luminance. |
+| Body text (`14–16px`, weight `400`) | `>= 4.5:1` (AA) / `>= 7.0:1` (AAA) | `>= 75` (fluent reading) | Avoid pure `#000`/`#FFF` OLED halation. |
+| Large / UI headings (`>= 24px` or `>= 18.66px` bold) | `>= 3.0:1` (AA) / `>= 4.5:1` (AAA) | `>= 60` (content) / `>= 45` (large display) | Dark themes often require slightly higher `L` delta than WCAG 2 predicts. |
+| Non-text UI borders, focus rings, icons, chart series | `>= 3.0:1` (SC 1.4.11) | `>= 45` (spot/UI) | Focus ring must clear `>= 3:1` against adjacent surface (SC 2.4.13). |
+| Disabled states / decorative rules | Exempt under WCAG 2.2 | `>= 30` if label remains informative | Never hide actionable state cues below legible luminance. |
 
-Verify exact numbers with `scripts/design_auditor.py check-contrast`.
+### 2.3 Color Vision Deficiency (CVD) Simulation & Scientific Palettes
+
+- **Machado, Oliveira, & Fernandes (2009, *IEEE TVCG*):** Physiologically derived 3×3 linear-RGB
+  simulation matrices model severity-1.0 Protanopia, Deuteranopia, and Tritanopia accurately without
+  external dependencies.
+- **Crameri, Shephard, & Heron (2020, *Nature Communications*):** Sequential palettes MUST preserve
+  monotonic perceptual lightness (`OKLab L`) across steps; categorical palettes MUST maintain clear
+  pairwise perceptual distance (`ΔE_OK`) across normal vision AND all three dichromacy simulations.
+  Verify every palette with `scripts/design_auditor.py check-palette`.
 
 ---
 
 ## 3. Multilingual Typography & Cross-Script Engineering
 
-A global design system must respect native writing-system physics rather than pasting Latin CSS
-defaults onto other scripts.
-
-### 3.1 Script-Specific Engineering Matrix
-
-| Script / Standard | Core Typography Rules | Required CSS / Layout Practice | Curated Font Stacks |
+| Script / Standard | Core Typography Rules | Required CSS / Layout Practice | Open-Source (SIL OFL / System) Font Stacks |
 |---|---|---|---|
-| **Latin (EN, DE, FR, ES, IT)** | Body measure `45–75ch`; display tracking `-0.02em` to `-0.04em`; body line-height `1.45–1.6`; optical sizing; curly quotes. | `font-optical-sizing: auto; text-wrap: balance;` (headings); `text-wrap: pretty;` (paragraphs); `font-variant-numeric: tabular-nums;` (data). | Editorial: Newsreader / Source Serif 4 + IBM Plex Sans / Instrument Sans. Technical: IBM Plex / Geist / Berkeley Mono. |
-| **Korean (`KLREQ`, KRDS)** | Hangul syllables have dense rectangular mass; breaking mid-word ruins scan speed. Line-height needs more breathing room (`1.55–1.7`). Measure `28–42` chars. | Mandatory `word-break: keep-all; overflow-wrap: break-word;`. Slightly tighten display tracking (`-0.02em` to `-0.03em`); avoid narrow condensed weights below 14px. | Pretendard / Pretendard GOV (KRDS), Wanted Sans, IBM Plex Sans KR, Noto Serif KR, MaruBuri. |
-| **Japanese (`JLREQ`, DADS)** | Mixed Kanji/Hiragana/Katakana optical weight balance; strict *kinsoku shori* (no orphaned closing brackets/periods at line start); *yakumono* punctuation kerning; *Ma* (intentional negative space). | `line-break: strict; overflow-wrap: anywhere; font-feature-settings: "palt" 1;` (headings only; avoid `"palt"` on dense body copy where uniform grid rhythm matters). Line-height `1.65–1.8`. | BIZ UDPGothic / Noto Sans JP (Digital Agency), IBM Plex Sans JP, Hiragino Sans, Shippori Mincho. |
-| **Chinese (`CLREQ`)** | Uniform square em-box grid; careful Hanzi-to-Latin spacing; hanging punctuation; distinguish Simplified (`zh-Hans`) vs. Traditional (`zh-Hant`) glyph forms via `lang` attribute. | Always set exact HTML `lang="zh-Hans"` or `lang="zh-Hant"` so CJK unified ideographs render regional bone structure; line-height `1.6–1.75`; avoid italicizing Hanzi (use bold, weight, or tonal shift). | Source Han Sans / Noto Sans SC/TC, PingFang SC/TC, IBM Plex Sans SC, LXGW WenKai. |
-| **Arabic / Hebrew RTL (`ALREQ`, Material RTL)** | Connected cursive baseline with stacked diacritics (*tashkeel*) and kashida stretch; Arabic appears ~5–10% optically smaller than Latin at equal `px`; reading gravity flows top-right to bottom-left. | Never use physical `left`/`right` properties; use CSS Logical Properties (`margin-inline-start`, `padding-inline-end`, `border-inline-start`, `inset-inline`). Mirror directional icons (back/forward arrows, progress) but **never** mirror clocks, media playback controls, or checkmarks. Never apply positive `letter-spacing` to cursive Arabic. | IBM Plex Sans Arabic, Noto Kufi/Naskh Arabic, Vazirmatn, Rubik / Heebo (Hebrew). |
+| **Latin (EN, DE, FR, ES, IT)** | Body measure `45–75ch`; angular x-height `0.2°–2.0°` (Legge & Bigelow, 2011); display tracking `-0.02em` to `-0.04em`; body line-height `1.45–1.6`. | `font-optical-sizing: auto; text-wrap: balance;` (headings); `text-wrap: pretty;` (paragraphs); `font-variant-numeric: tabular-nums;` (data). | Source Serif 4, Newsreader, IBM Plex Sans/Mono, Instrument Sans, Atkinson Hyperlegible. |
+| **Korean (`KLREQ`, KRDS)** | Dense square Hangul syllables; breaking mid-word ruins scan speed; line-height `1.55–1.7`; measure `28–42` chars. | Mandatory `word-break: keep-all; overflow-wrap: break-word;`. Tighten display tracking (`-0.02em` to `-0.03em`); avoid narrow condensed weights `< 14px`. | Pretendard / Pretendard GOV, Wanted Sans, IBM Plex Sans KR, Noto Serif KR, MaruBuri. |
+| **Japanese (`JLREQ`, DADS)** | Mixed Kanji/Kana optical weight balance; strict *kinsoku shori* (no orphaned closing brackets/periods at line start); *yakumono* kerning; *Ma* negative space. | `line-break: strict; overflow-wrap: anywhere; font-feature-settings: "palt" 1;` (headings only; keep body grid uniform). Line-height `1.65–1.8`. | BIZ UDPGothic, Noto Sans JP, IBM Plex Sans JP, Shippori Mincho. |
+| **Chinese (`CLREQ`)** | Uniform square em-box grid; Hanzi-to-Latin spacing; distinguish Simplified (`zh-Hans`) vs. Traditional (`zh-Hant`) regional glyph bone structure. | Always set exact `lang="zh-Hans"` or `lang="zh-Hant"` (never bare `lang="zh"`); line-height `1.6–1.75`; avoid italicizing Hanzi (use weight or tonal contrast). | Source Han Sans / Noto Sans SC/TC, IBM Plex Sans SC, LXGW WenKai. |
+| **Arabic / Hebrew RTL (`ALREQ`)** | Connected cursive baseline with diacritics (*tashkeel*); Arabic appears ~5–10% smaller at equal `px`; reading flows top-right to bottom-left. | Use CSS Logical Properties (`margin-inline-start`, `padding-inline-end`, `border-inline-start`); mirror directional icons (never clocks/media/checkmarks); **never apply positive `letter-spacing` to cursive Arabic**. | IBM Plex Sans Arabic, Noto Kufi/Naskh Arabic, Vazirmatn, Rubik / Heebo. |
 
 ---
 
-## 4. Authoritative Global Corporate & Public Design System Benchmarks
+## 4. Authoritative Open-Source & Public Design System Benchmarks
 
-Study **why** each benchmark exists rather than cloning its surface aesthetic:
+All benchmarks below provide open-source repositories or open public-sector specifications (licenses
+verified against upstream repositories):
 
-| Region / Origin | System | Primary Lesson for System Architecture |
-|---|---|---|
-| **Global (Apple)** | **Apple HIG & Liquid Glass** | Multi-layer physical optical materials, Fresnel depth refraction, platform-native ergonomics across macOS/iOS/watchOS/visionOS, spatial VAC comfort (~2m). |
-| **Global (Google)** | **Material 3 & M3 Expressive** | HCT perceptual color math, Dynamic Color 2.0, spring-physics motion tokens (spatial vs. effects springs), emotional clarity backed by large-scale UX testing. |
-| **Global (Microsoft)** | **Fluent 2** | Cross-platform token unification across enterprise web, Windows native WinUI, iOS, and Android; dense productivity scaling. |
-| **Global (IBM)** | **Carbon Design System** | Strict **2x Grid** mathematical scaling, high-density enterprise tables, disciplined chart anatomy, IBM Plex cross-script family. |
-| **Global (Craft Tech)** | **Linear & Vercel Geist** | Opinionated craft, keyboard-first speed, zero-fluff visual restraint, 100+ production interface rules (focus states, tabular numbers, stable skeletons). |
-| **UK Government** | **GOV.UK Design System** | Universal accessibility & end-to-end service design: plain language, progressive enhancement, zero decorative clutter, assistive-tech verification. |
-| **France Government** | **DSFR (`Système de Design de l'État`)** | National identity tokens (Marianne typography, accessible color pairs) standardized across hundreds of public services (`GouvernementFR/dsfr`). |
-| **Korea (Public)** | **KRDS (Korea Design System)** | Standardized Korean digital government UX patterns, Pretendard GOV typography, `48px` touch comfort, inclusive older-adult readability (`krds.go.kr`). |
-| **Korea (Industry)** | **Daangn SEED Design (v3)** | Pioneer of **AI-Ready Design Systems**: ships `llms.txt`, Docs MCP server, and Agent Skills alongside Figma/code SSOT to eliminate AI component hallucination (`seed-design.io`). |
-| **Japan (Public & SaaS)** | **Digital Agency Design System (DADS) & SmartHR** | Japanese civic accessibility (`design.digital.go.jp`), JLREQ-respectful typography, rigorous B2B SaaS component documentation (`smarthr.design`). |
-| **China (Enterprise)** | **Ant Design X, Arco Design, TDesign, HarmonyOS** | Ant Design X's **RICH** paradigm (Role, Intention, Conversation, Hybrid UI) for AI interfaces; Arco's DesignLab rhythmic theming; HarmonyOS multi-device `llms.txt` documentation. |
-| **Europe (Classic)** | **HfG Ulm, Dieter Rams, Müller-Brockmann, Vignelli** | Structural rationalism, ISO 216 & DIN 1450 legibility, ISO 7001 universal pictograms, NYCTA signage clarity, flexible modular grids. |
+| Origin | System | Verified Open License / Status | Primary Architectural Lesson |
+|---|---|---|---|
+| **US Government** | **USWDS** (`designsystem.digital.gov`) | Public Domain / CC0 | Federal Section 508 / WCAG 2.2 rigor, modular tokens, resilient civic patterns. |
+| **UK Government** | **GOV.UK Design System** | MIT | Evidence-tested service design, plain language, progressive enhancement, zero clutter. |
+| **France Government** | **DSFR** (`GouvernementFR/dsfr`) | `etalab-2.0` (Open License 2.0) | Standardized national identity tokens across hundreds of public services. |
+| **Korea (Public)** | **KRDS** (`krds.go.kr`) | Public Open Standard | Korean digital government UX patterns, Pretendard GOV, `48px` inclusive touch ergonomics. |
+| **Japan (Public)** | **Digital Agency DADS** (`design.digital.go.jp/dads/`) | Open Public Standard / MIT | Civic Japanese accessibility, JLREQ-native typography, clear state specifications. |
+| **IBM** | **Carbon Design System** | `Apache-2.0` | Mathematical **2x Grid**, high-density enterprise tables, disciplined DataViz anatomy, IBM Plex. |
+| **GitHub** | **Primer Primitives** | `MIT` | Multi-theme semantic color/dark-mode token scaling across massive developer products. |
+| **Shopify** | **Polaris** | Open Source (`Shopify/polaris`) | Merchant-grade commerce patterns, transparent component guidelines, cross-surface parity. |
+| **Google** | **Material 3 / `material-color-utilities`** | `Apache-2.0` | Open HCT perceptual color library, Dynamic Color math, spatial vs. effects spring physics. |
+| **Microsoft** | **Fluent UI / Fluent 2** | `MIT` | Cross-platform token unification across web, desktop, iOS, and Android productivity density. |
+| **GNOME** | **GNOME HIG / Libadwaita** | Open Community Spec (`CC BY-SA` / `LGPL`) | Native desktop ergonomics, adaptive split views, keyboard-first Linux HIG discipline. |
+| **Headless / CSS Infra** | **Radix Primitives** (`MIT`), **Open Props** (`MIT`), **Style Dictionary** (`Apache-2.0`) | `MIT` / `Apache-2.0` | Unstyled WAI-ARIA APG behavioral primitives, native CSS custom property scales, DTCG token build pipelines. |
+| **Korea (Industry)** | **Daangn SEED Design** (`seed-design.io`) | Open Source | Pioneer of AI-ready design systems shipping `llms.txt`, Docs MCP, and Agent Skills alongside code SSOT. |
+| **Japan (Industry)** | **SmartHR Design System** (`smarthr.design`) | Open Source | Rigorous B2B SaaS component documentation, UX writing rules, and accessibility checklists. |
+| **China (Enterprise)** | **Ant Design X** (`ant-design/x`) | `MIT` | RICH paradigm (Role, Intention, Conversation, Hybrid UI) for generative & conversational interfaces. |
 
 ---
 
-## 5. AI-Ready Design System Distribution (Preventing Agent Slop at Scale)
+## 5. AI-Ready Open Design System Distribution
 
-When architecting a design system for teams that use coding agents (Antigravity, Claude Code,
-Cursor, Codex), ship four machine-readable artifacts alongside human documentation:
+When shipping a design system for teams using coding agents, distribute four open, machine-readable
+artifacts alongside human docs:
 
-1. **`DESIGN.md` (Single-Page Aesthetic & Anti-Slop Contract):** Domain thesis, named tokens,
-   typography rules, layout principles, and explicit banlist.
-2. **`tokens.dtcg.json` (W3C DTCG `2025.10`):** Canonical machine-validated design tokens compiled
-   to CSS variables, Swift/Kotlin constants, or print swatches.
-3. **`llms.txt` (Token-Efficient Index):** Flat markdown map of valid component names, props,
-   token aliases, and usage dos/don'ts (modeled on Daangn SEED and HarmonyOS docs) so agents never
-   hallucinate nonexistent imports.
-4. **Deterministic CI / Pre-Commit Gate:** Automated checks (`design_auditor.py`, Stylelint/token
-   linters, contrast verification) so raw hex values, skipped headings, missing focus rings, and
-   AI slop patterns fail deterministically before merge.
+1. **`DESIGN.md` (Pre-Commit Aesthetic & Anti-Slop Contract):** Domain thesis, named tokens, script
+   rules, layout geometry, and explicit banlist ([examples/DESIGN.template.md](../examples/DESIGN.template.md)).
+2. **`tokens.dtcg.json` + `tokens.resolver.json` (W3C DTCG `2025.10`):** Canonical machine-validated
+   tokens and multi-context resolver compiled via Style Dictionary or `design_auditor.py --export-css`.
+3. **`llms.txt` (`llmstxt.org` v2.1):** Compact Markdown index mapping valid components, props,
+   token aliases, and dos/don'ts ([examples/llms.template.txt](../examples/llms.template.txt)) so
+   agents never hallucinate nonexistent imports.
+4. **Agent Skill (`agentskills.io` `SKILL.md`) + Deterministic CI Gate:** Package domain conventions
+   for progressive disclosure and enforce `design_auditor.py` in CI so raw hexes, WebAIM Top-6
+   omissions, CVD collisions, and AI slop fail deterministically before merge.

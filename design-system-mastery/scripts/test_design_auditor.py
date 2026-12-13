@@ -186,7 +186,7 @@ IBM Plex Sans + Pretendard + IBM Plex Mono with keep-all and tabular-nums.
 ## Accessibility & Motion
 Mandatory :focus-visible rings and prefers-reduced-motion spring fallbacks.
 ## Voice & Microcopy
-Verb-noun labels checked via anti-slop-editor.
+Verb-noun labels checked via audit-copy.
 """
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "DESIGN.md"

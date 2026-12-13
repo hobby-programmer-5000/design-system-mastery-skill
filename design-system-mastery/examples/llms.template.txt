@@ -1,0 +1,22 @@
+# <Project Name> Design System — /llms.txt
+
+> Machine-readable index for coding agents (compliant with llmstxt.org v2.1). Read this index
+> before generating UI markup, styles, or tokens so every import, color, and spacing value maps
+> strictly to approved system primitives.
+
+## System Contracts
+- [DESIGN.md](./DESIGN.md): Visual thesis, domain constraints, anti-slop banlist, and typography scale.
+- [design-tokens.dtcg.json](./design-tokens.dtcg.json): W3C DTCG 2025.10 3-tier token source of truth (OKLCH + sRGB fallback).
+- [tokens.resolver.json](./tokens.resolver.json): DTCG 2025.10 Resolver manifest for light/dark contexts.
+
+## Approved Semantic Tokens (Use These — Never Hardcode Hex)
+- Surfaces: `--semantic-color-surface-canvas`, `--semantic-color-surface-raised`
+- Ink: `--semantic-color-ink-primary`, `--semantic-color-ink-muted`
+- Borders & Accents: `--semantic-color-border-subtle`, `--semantic-color-accent-primary`
+- Status: `--semantic-color-status-success`, `--semantic-color-status-warning`
+- Spacing: `--semantic-spacing-inline-tight` (8px), `--semantic-spacing-inline-default` (16px), `--semantic-spacing-section-gap` (64px)
+
+## Non-Negotiable Implementation Rules
+- Accessibility: Pass WCAG 2.2 AA (`>= 4.5:1` body, `>= 3:1` UI/focus, `>= 24x24px` target floor, `44x44px` preferred), explicit `<label>` for form inputs, non-empty `<a>`/`<button>`, `<html lang="...">`, `:focus-visible` ring, `prefers-reduced-motion: reduce`.
+- Script Craft: Korean `word-break: keep-all`, Japanese `line-break: strict`, Chinese `lang="zh-Hans"` or `lang="zh-Hant"`, RTL CSS Logical Properties (`inline-start`/`inline-end`).
+- Data & Copy: `font-variant-numeric: tabular-nums` on numeric UI; CVD-safe chart palettes (`check-palette`); concrete verb-noun microcopy verified via `audit-copy`.

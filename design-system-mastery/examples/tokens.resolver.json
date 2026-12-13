@@ -1,0 +1,31 @@
+{
+  "name": "Archival Editorial Design System Resolver",
+  "version": "2025.10",
+  "description": "W3C DTCG 2025.10 Resolver Module manifest governing base tokens, light/dark themes, and density contexts.",
+  "sets": {
+    "core": {
+      "description": "Base 3-tier primitive, semantic, and component token set",
+      "sources": [
+        { "$ref": "./design-tokens.dtcg.json" }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "description": "Color polarity context switching",
+      "default": "light",
+      "contexts": {
+        "light": [
+          { "$ref": "./design-tokens.dtcg.json#/semantic/color" }
+        ],
+        "dark": [
+          { "$ref": "./design-tokens.dtcg.json#/semantic/dark" }
+        ]
+      }
+    }
+  },
+  "resolutionOrder": [
+    { "$ref": "#/sets/core" },
+    { "$ref": "#/modifiers/theme" }
+  ]
+}
