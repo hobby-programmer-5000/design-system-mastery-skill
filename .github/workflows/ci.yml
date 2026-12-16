@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      # Full matrix on main. For pull requests this can be trimmed to the
+      # representative pair (ubuntu-latest/3.10, windows-latest/3.13).
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Run unit, spec-oracle and independence tests
+        run: python -X utf8 -B -m unittest discover -s design-system-mastery/scripts -p "test_*.py" -v
+
+      - name: Dogfood the auditor on the showcase
+        shell: bash
+        run: |
+          python -X utf8 -B design-system-mastery/scripts/design_auditor.py audit-code showcase/index.html --format json > audit-code.json
+          python -X utf8 -B design-system-mastery/scripts/design_auditor.py audit-tokens showcase/tokens.dtcg.json --format json > audit-tokens.json
+          python -X utf8 -B design-system-mastery/scripts/design_auditor.py audit-brief showcase/DESIGN.md --format json > audit-brief.json
+
+      - name: Upload JSON reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-reports-${{ matrix.os }}-py${{ matrix.python }}
+          path: "*.json"
+          if-no-files-found: warn
+          retention-days: 14
+
+  # SARIF upload to code scanning is intentionally deferred: it needs
+  # `--format sarif` (design item B9) and `security-events: write` permission.
