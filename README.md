@@ -5,6 +5,7 @@
   <img src="https://img.shields.io/badge/Status-Open%20Source-1d6e59.svg" alt="Open Source" />
   <img src="https://img.shields.io/badge/Tokens-W3C%20DTCG%202025.10-181614.svg" alt="W3C DTCG 2025.10" />
   <img src="https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776ab.svg" alt="Python 3.10+ stdlib only" />
+  <a href="https://github.com/hobby-programmer-5000/design-system-mastery-skill/actions/workflows/ci.yml"><img src="https://github.com/hobby-programmer-5000/design-system-mastery-skill/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
 <p>
@@ -121,7 +122,7 @@ chmod +x ./install.sh && ./install.sh
 ### 2. 감사 CLI 실행 (외부 의존성 없음)
 
 ```bash
-# 전체 단위 테스트 실행 (36/36)
+# 전체 단위 테스트 실행 (61/61)
 python -X utf8 -B -m unittest discover -s design-system-mastery/scripts -p "test_*.py" -v
 
 # 코드 감사 (WebAIM Top-6 접근성, WCAG 2.2, AI 슬롭, CJK/RTL)
@@ -152,7 +153,7 @@ python -X utf8 -B design-system-mastery/scripts/design_auditor.py audit-brief sh
 
 | 검증 항목 | 범위 / 기준 | 관측 결과 |
 |---|---|---|
-| 단위·스펙·독립성 테스트 | `design-system-mastery/scripts/test_*.py` (7개 모듈) | **36/36 통과** (`exit 0`) |
+| 단위·스펙·독립성 테스트 | `design-system-mastery/scripts/test_*.py` (11개 모듈) | **61/61 통과** (`exit 0`) |
 | 정적 구문·보안 스캔 | `design-system-mastery/` 전체 (Python AST·JSON·비밀정보·위생) | **0 오류 / 0 경고** (`exit 0`) |
 | 확장 변이 테스트 | `design_auditor.py` 대상 20개 샘플(`--extended-operators`) | 비등가 변이 **19/19 킬** + 검토된 등가 변이 1건(`id=51`) |
 | 성능 A/B 벤치마크 | 200개 HTML 파일(~2.4 MB) + 2,004개 다중 홉 DTCG 토큰, 11회 인터리브 측정 | 중앙값 **1,281.3 ms → 533.5 ms** (**2.40×** 가속, `CI95 [2.23×, 2.77×]`, SHA-256 출력 동일) |

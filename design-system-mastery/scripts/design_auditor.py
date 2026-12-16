@@ -504,6 +504,53 @@ class Finding:
     fix: str = ""
 
 
+class AuditorInputError(Exception):
+    """Malformed or missing audit input. Maps to exit code 2 with a structured message."""
+
+    def __init__(self, code: str, message: str, *, input_value: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+        self.input = input_value
+
+
+def _read_json_input(path: Path) -> Any:
+    """Read a UTF-8 (BOM-tolerant) JSON file, raising AuditorInputError instead of a traceback."""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        raise AuditorInputError("INPUT-PATH-01", f"Input file not found: {path}", input_value=str(path)) from None
+    except IsADirectoryError:
+        raise AuditorInputError("INPUT-PATH-02", f"Expected a file but got a directory: {path}", input_value=str(path)) from None
+    except PermissionError:
+        raise AuditorInputError("INPUT-PATH-03", f"Permission denied: {path}", input_value=str(path)) from None
+    except UnicodeDecodeError as exc:
+        raise AuditorInputError(
+            "INPUT-ENCODING-01",
+            f"Input is not valid UTF-8: {path} ({exc.reason} at byte {exc.start})",
+            input_value=str(path),
+        ) from None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise AuditorInputError(
+            "INPUT-JSON-01",
+            f"Invalid JSON in {path}: {exc.msg} (line {exc.lineno}, column {exc.colno})",
+            input_value=str(path),
+        ) from None
+
+
+def _read_text_input(path: Path) -> str:
+    """Read a UTF-8 text file, raising AuditorInputError instead of a traceback."""
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        raise AuditorInputError("INPUT-PATH-01", f"Input file not found: {path}", input_value=str(path)) from None
+    except IsADirectoryError:
+        raise AuditorInputError("INPUT-PATH-02", f"Expected a file but got a directory: {path}", input_value=str(path)) from None
+    except PermissionError:
+        raise AuditorInputError("INPUT-PATH-03", f"Permission denied: {path}", input_value=str(path)) from None
+
+
 # ---------------------------------------------------------------------------
 # Subcommand 1: audit-code (WebAIM Top-6, WCAG 2.2, Anti-Slop, CJK/RTL)
 # ---------------------------------------------------------------------------
@@ -975,6 +1022,8 @@ def audit_code_file(path: Path) -> list[Finding]:
 
 
 def audit_code_path(target: Path) -> dict[str, Any]:
+    if not target.exists():
+        raise AuditorInputError("INPUT-PATH-01", f"Target path not found: {target}", input_value=str(target))
     files = [target] if target.is_file() else sorted(
         p for p in target.rglob("*")
         if p.is_file() and p.suffix.lower() in CODE_EXTENSIONS and "node_modules" not in p.parts
@@ -1242,7 +1291,7 @@ def export_tokens_css(tokens: dict[str, dict[str, Any]]) -> str:
 
 
 def audit_tokens_file(path: Path, export_css_path: Path | None = None) -> dict[str, Any]:
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = _read_json_input(path)
     tokens = _flatten_dtcg(raw)
     findings: list[Finding] = []
     fstr = str(path)
@@ -1419,7 +1468,7 @@ def audit_tokens_file(path: Path, export_css_path: Path | None = None) -> dict[s
 
 
 def audit_resolver_file(path: Path) -> dict[str, Any]:
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = _read_json_input(path)
     findings: list[Finding] = []
     fstr = str(path)
     base_dir = path.parent
@@ -1557,7 +1606,7 @@ def _strip_markdown_code(text: str) -> str:
 
 
 def audit_copy_file(path: Path) -> dict[str, Any]:
-    raw = path.read_text(encoding="utf-8", errors="replace")
+    raw = _read_text_input(path)
     clean = _strip_markdown_code(raw)
     findings: list[Finding] = []
     fstr = str(path)
@@ -1607,7 +1656,7 @@ PRIVATE_HOST_PATH_RE = re.compile(r"(?:[A-Za-z]:\\Users\\|/Users/[a-zA-Z0-9._-]+
 
 
 def audit_brief_file(path: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = _read_text_input(path)
     findings: list[Finding] = []
     fstr = str(path)
 
@@ -1752,31 +1801,65 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _emit_input_error(err: AuditorInputError, fmt: str) -> None:
+    """Report an input error without a traceback (exit code 2 contract)."""
+    if fmt == "json":
+        print(json.dumps(
+            {"error": {"code": err.code, "message": str(err), "input": err.input}},
+            ensure_ascii=False,
+            indent=2,
+        ))
+    else:
+        print(f"ERROR [{err.code}]: {err}", file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.cmd == "audit-code":
-        res = audit_code_path(args.path)
-        exit_code = 1 if res["verdict"] == "FAIL" else 0
-    elif args.cmd == "audit-tokens":
-        res = audit_tokens_file(args.path, export_css_path=args.export_css)
-        exit_code = 1 if res["verdict"] == "FAIL" else 0
-    elif args.cmd == "audit-resolver":
-        res = audit_resolver_file(args.path)
-        exit_code = 1 if res["verdict"] == "FAIL" else 0
-    elif args.cmd == "check-contrast":
-        res = evaluate_contrast(args.fg, args.bg, size_px=args.size, weight=args.weight)
-        ok = res["wcag_2_2"]["pass_aa"] and (not args.strict_apca or res["apca_w3"]["pass_recommended"])
-        exit_code = 0 if ok else 1
-    elif args.cmd == "check-palette":
-        res = evaluate_palette(args.colors, mode=args.mode)
-        exit_code = 1 if res["verdict"] == "FAIL" else 0
-    elif args.cmd == "audit-copy":
-        res = audit_copy_file(args.path)
-        exit_code = 1 if res["verdict"] == "FAIL" else 0
-    elif args.cmd == "audit-brief":
-        res = audit_brief_file(args.path)
-        exit_code = 1 if res["verdict"] == "FAIL" else 0
-    else:
+    try:
+        if args.cmd == "audit-code":
+            res = audit_code_path(args.path)
+            exit_code = 1 if res["verdict"] == "FAIL" else 0
+        elif args.cmd == "audit-tokens":
+            res = audit_tokens_file(args.path, export_css_path=args.export_css)
+            exit_code = 1 if res["verdict"] == "FAIL" else 0
+        elif args.cmd == "audit-resolver":
+            res = audit_resolver_file(args.path)
+            exit_code = 1 if res["verdict"] == "FAIL" else 0
+        elif args.cmd == "check-contrast":
+            try:
+                res = evaluate_contrast(args.fg, args.bg, size_px=args.size, weight=args.weight)
+            except ValueError as exc:
+                raise AuditorInputError("INPUT-VALUE-01", str(exc)) from None
+            ok = res["wcag_2_2"]["pass_aa"] and (not args.strict_apca or res["apca_w3"]["pass_recommended"])
+            exit_code = 0 if ok else 1
+        elif args.cmd == "check-palette":
+            try:
+                res = evaluate_palette(args.colors, mode=args.mode)
+            except ValueError as exc:
+                raise AuditorInputError("INPUT-VALUE-01", str(exc)) from None
+            exit_code = 1 if res["verdict"] == "FAIL" else 0
+        elif args.cmd == "audit-copy":
+            res = audit_copy_file(args.path)
+            exit_code = 1 if res["verdict"] == "FAIL" else 0
+        elif args.cmd == "audit-brief":
+            res = audit_brief_file(args.path)
+            exit_code = 1 if res["verdict"] == "FAIL" else 0
+        else:
+            return 2
+    except AuditorInputError as exc:
+        _emit_input_error(exc, getattr(args, "format", "markdown"))
+        return 2
+    except (FileNotFoundError, IsADirectoryError, NotADirectoryError, PermissionError) as exc:
+        _emit_input_error(
+            AuditorInputError("INPUT-PATH-01", str(exc), input_value=getattr(exc, "filename", None)),
+            getattr(args, "format", "markdown"),
+        )
+        return 2
+    except UnicodeDecodeError as exc:
+        _emit_input_error(
+            AuditorInputError("INPUT-ENCODING-01", f"Input is not valid UTF-8: {exc.reason} at byte {exc.start}"),
+            getattr(args, "format", "markdown"),
+        )
         return 2
 
     if args.format == "json":
