@@ -14,11 +14,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      # Full matrix on main. For pull requests this can be trimmed to the
-      # representative pair (ubuntu-latest/3.10, windows-latest/3.13).
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ["3.10", "3.11", "3.12", "3.13"]
+        # PR: representative pair only.  Push to main: full 3×4 matrix.
+        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') || fromJSON('["ubuntu-latest","windows-latest"]') }}
+        python: ${{ github.event_name == 'push' && fromJSON('["3.10","3.11","3.12","3.13"]') || fromJSON('["3.10","3.13"]') }}
     steps:
       - uses: actions/checkout@v4
 

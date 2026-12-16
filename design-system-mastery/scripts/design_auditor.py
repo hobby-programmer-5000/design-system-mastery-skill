@@ -539,6 +539,18 @@ def _read_json_input(path: Path) -> Any:
         ) from None
 
 
+def _read_text_input(path: Path) -> str:
+    """Read a UTF-8 text file, raising AuditorInputError instead of a traceback."""
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        raise AuditorInputError("INPUT-PATH-01", f"Input file not found: {path}", input_value=str(path)) from None
+    except IsADirectoryError:
+        raise AuditorInputError("INPUT-PATH-02", f"Expected a file but got a directory: {path}", input_value=str(path)) from None
+    except PermissionError:
+        raise AuditorInputError("INPUT-PATH-03", f"Permission denied: {path}", input_value=str(path)) from None
+
+
 # ---------------------------------------------------------------------------
 # Subcommand 1: audit-code (WebAIM Top-6, WCAG 2.2, Anti-Slop, CJK/RTL)
 # ---------------------------------------------------------------------------
@@ -1594,7 +1606,7 @@ def _strip_markdown_code(text: str) -> str:
 
 
 def audit_copy_file(path: Path) -> dict[str, Any]:
-    raw = path.read_text(encoding="utf-8", errors="replace")
+    raw = _read_text_input(path)
     clean = _strip_markdown_code(raw)
     findings: list[Finding] = []
     fstr = str(path)
@@ -1644,7 +1656,7 @@ PRIVATE_HOST_PATH_RE = re.compile(r"(?:[A-Za-z]:\\Users\\|/Users/[a-zA-Z0-9._-]+
 
 
 def audit_brief_file(path: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = _read_text_input(path)
     findings: list[Finding] = []
     fstr = str(path)
 
@@ -1814,11 +1826,17 @@ def main(argv: list[str] | None = None) -> int:
             res = audit_resolver_file(args.path)
             exit_code = 1 if res["verdict"] == "FAIL" else 0
         elif args.cmd == "check-contrast":
-            res = evaluate_contrast(args.fg, args.bg, size_px=args.size, weight=args.weight)
+            try:
+                res = evaluate_contrast(args.fg, args.bg, size_px=args.size, weight=args.weight)
+            except ValueError as exc:
+                raise AuditorInputError("INPUT-VALUE-01", str(exc)) from None
             ok = res["wcag_2_2"]["pass_aa"] and (not args.strict_apca or res["apca_w3"]["pass_recommended"])
             exit_code = 0 if ok else 1
         elif args.cmd == "check-palette":
-            res = evaluate_palette(args.colors, mode=args.mode)
+            try:
+                res = evaluate_palette(args.colors, mode=args.mode)
+            except ValueError as exc:
+                raise AuditorInputError("INPUT-VALUE-01", str(exc)) from None
             exit_code = 1 if res["verdict"] == "FAIL" else 0
         elif args.cmd == "audit-copy":
             res = audit_copy_file(args.path)
@@ -1842,9 +1860,6 @@ def main(argv: list[str] | None = None) -> int:
             AuditorInputError("INPUT-ENCODING-01", f"Input is not valid UTF-8: {exc.reason} at byte {exc.start}"),
             getattr(args, "format", "markdown"),
         )
-        return 2
-    except ValueError as exc:
-        _emit_input_error(AuditorInputError("INPUT-VALUE-01", str(exc)), getattr(args, "format", "markdown"))
         return 2
 
     if args.format == "json":
