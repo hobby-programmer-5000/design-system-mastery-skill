@@ -22,16 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         # PR: ubuntu/windows x 3.10/3.13.
-        # Push/manual: full ubuntu/windows (3.10-3.13) + single macos-latest (3.13)
-        # to avoid macOS arm64 runner capacity timeouts when 4 macOS jobs queue at once.
-        os: ${{ github.event_name != 'pull_request' && fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') || fromJSON('["ubuntu-latest","windows-latest"]') }}
+        # Push/manual: full ubuntu/windows (3.10-3.13) + single macos-15-intel (3.13)
+        # to avoid macOS arm64 (macos-latest) runner capacity timeouts.
+        os: ${{ github.event_name != 'pull_request' && fromJSON('["ubuntu-latest","windows-latest","macos-15-intel"]') || fromJSON('["ubuntu-latest","windows-latest"]') }}
         python: ${{ github.event_name != 'pull_request' && fromJSON('["3.10","3.11","3.12","3.13"]') || fromJSON('["3.10","3.13"]') }}
         exclude:
-          - os: macos-latest
+          - os: macos-15-intel
             python: "3.10"
-          - os: macos-latest
+          - os: macos-15-intel
             python: "3.11"
-          - os: macos-latest
+          - os: macos-15-intel
             python: "3.12"
     steps:
       - uses: actions/checkout@v7
